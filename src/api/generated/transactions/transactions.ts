@@ -8,6 +8,10 @@
 import { customInstance } from "../../orval-mutator";
 import type {
   Error,
+  PostApiTransactionsImportScreenshots201,
+  PostApiTransactionsImportScreenshotsBody,
+  PostApiTransactionsImportScreenshotsCheck200,
+  PostApiTransactionsImportScreenshotsCheckBody,
   PostApiTransactionsImportXlsxConfirm201,
   PostApiTransactionsImportXlsxConfirmBody,
   PostApiTransactionsImportXlsxParse200,
@@ -152,6 +156,125 @@ export const postApiTransactionsImportXlsxConfirm = async (
       method: "POST",
       headers: { "Content-Type": "application/json", ...options?.headers },
       body: JSON.stringify(postApiTransactionsImportXlsxConfirmBody),
+    },
+  );
+};
+
+export type postApiTransactionsImportScreenshotsCheckResponse200 = {
+  data: PostApiTransactionsImportScreenshotsCheck200;
+  status: 200;
+};
+
+export type postApiTransactionsImportScreenshotsCheckResponse400 = {
+  data: Error;
+  status: 400;
+};
+
+export type postApiTransactionsImportScreenshotsCheckResponse401 = {
+  data: UnauthorizedErrorResponse;
+  status: 401;
+};
+
+export type postApiTransactionsImportScreenshotsCheckResponseSuccess =
+  postApiTransactionsImportScreenshotsCheckResponse200 & {
+    headers: Headers;
+  };
+export type postApiTransactionsImportScreenshotsCheckResponseError = (
+  | postApiTransactionsImportScreenshotsCheckResponse400
+  | postApiTransactionsImportScreenshotsCheckResponse401
+) & {
+  headers: Headers;
+};
+
+export type postApiTransactionsImportScreenshotsCheckResponse =
+  | postApiTransactionsImportScreenshotsCheckResponseSuccess
+  | postApiTransactionsImportScreenshotsCheckResponseError;
+
+export const getPostApiTransactionsImportScreenshotsCheckUrl = () => {
+  return `/api/transactions/import/screenshots/check`;
+};
+
+/**
+ * Lets the client skip OCR for images it has sent before.
+ * @summary Which screenshot hashes were already imported
+ */
+export const postApiTransactionsImportScreenshotsCheck = async (
+  postApiTransactionsImportScreenshotsCheckBody: PostApiTransactionsImportScreenshotsCheckBody,
+  options?: RequestInit,
+): Promise<postApiTransactionsImportScreenshotsCheckResponse> => {
+  return customInstance<postApiTransactionsImportScreenshotsCheckResponse>(
+    getPostApiTransactionsImportScreenshotsCheckUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(postApiTransactionsImportScreenshotsCheckBody),
+    },
+  );
+};
+
+export type postApiTransactionsImportScreenshotsResponse201 = {
+  data: PostApiTransactionsImportScreenshots201;
+  status: 201;
+};
+
+export type postApiTransactionsImportScreenshotsResponse400 = {
+  data: Error;
+  status: 400;
+};
+
+export type postApiTransactionsImportScreenshotsResponse401 = {
+  data: UnauthorizedErrorResponse;
+  status: 401;
+};
+
+export type postApiTransactionsImportScreenshotsResponse403 = {
+  data: Error;
+  status: 403;
+};
+
+export type postApiTransactionsImportScreenshotsResponseSuccess =
+  postApiTransactionsImportScreenshotsResponse201 & {
+    headers: Headers;
+  };
+export type postApiTransactionsImportScreenshotsResponseError = (
+  | postApiTransactionsImportScreenshotsResponse400
+  | postApiTransactionsImportScreenshotsResponse401
+  | postApiTransactionsImportScreenshotsResponse403
+) & {
+  headers: Headers;
+};
+
+export type postApiTransactionsImportScreenshotsResponse =
+  | postApiTransactionsImportScreenshotsResponseSuccess
+  | postApiTransactionsImportScreenshotsResponseError;
+
+export const getPostApiTransactionsImportScreenshotsUrl = () => {
+  return `/api/transactions/import/screenshots`;
+};
+
+/**
+ * Rows are grouped by the image they were read from. Re-importing the same
+screenshots, or overlapping ones, inserts nothing new; two identical
+purchases inside one screenshot stay two. An image whose SHA-256 was
+imported before is skipped whole. The year is inferred (screenshots
+don't show it), local time is America/Cancun, and each row's budget is
+derived from its date (`budgetId` stays null when that month has no
+budget). Atomic: all rows commit together with the account balance.
+
+ * @summary Idempotent import of movements read from bank screenshots
+ */
+export const postApiTransactionsImportScreenshots = async (
+  postApiTransactionsImportScreenshotsBody: PostApiTransactionsImportScreenshotsBody,
+  options?: RequestInit,
+): Promise<postApiTransactionsImportScreenshotsResponse> => {
+  return customInstance<postApiTransactionsImportScreenshotsResponse>(
+    getPostApiTransactionsImportScreenshotsUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(postApiTransactionsImportScreenshotsBody),
     },
   );
 };

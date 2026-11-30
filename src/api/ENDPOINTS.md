@@ -2,11 +2,19 @@
 
 # API endpoints
 
-Gamification Finances API — OpenAPI 1.0.0 · 18 operations.
+Gamification Finances API — OpenAPI 1.0.0 · 23 operations.
 
 Import functions from `@/api/generated/<tag>/<tag>` **only inside**
 `src/features/*/api/`. Not listed here = not in the contract: add it to the
 backend spec, then `yarn api:sync`.
+
+## API Tokens
+
+| Method | Path | Function | Summary | Body | Success |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/users/tokens` | `getApiUsersTokens` | List active personal API tokens |  | 200 object |
+| POST | `/api/users/tokens` | `postApiUsersTokens` | Create a personal API token | object | 201 object |
+| DELETE | `/api/users/tokens/{tokenId}` | `deleteApiUsersTokensTokenId` | Revoke a personal API token |  | 200 |
 
 ## Authentication
 
@@ -50,3 +58,5 @@ backend spec, then `yarn api:sync`.
 | --- | --- | --- | --- | --- | --- |
 | POST | `/api/transactions/import/xlsx/parse` | `postApiTransactionsImportXlsxParse` | Parse an uploaded .xlsx budget workbook (no DB writes) | object | 200 object |
 | POST | `/api/transactions/import/xlsx/confirm` | `postApiTransactionsImportXlsxConfirm` | Bulk-create the reviewed import (atomic) | object | 201 object |
+| POST | `/api/transactions/import/screenshots/check` | `postApiTransactionsImportScreenshotsCheck` | Which screenshot hashes were already imported | object | 200 object |
+| POST | `/api/transactions/import/screenshots` | `postApiTransactionsImportScreenshots` | Idempotent import of movements read from bank screenshots | object | 201 object |
