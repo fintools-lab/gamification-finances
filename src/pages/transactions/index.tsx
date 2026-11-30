@@ -2,19 +2,11 @@ import { FileSpreadsheet } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  PageHeader,
-} from "@/components/ui";
+import { Button, PageHeader } from "@/components/ui";
 import { useBudgetsList } from "@/features/budget";
 import {
   DEFAULT_FILTERS,
-  TransactionListFilters,
+  TransactionFiltersCard,
   TransactionsPanel,
   TransactionSummaryStats,
   findBudgetIdForDay,
@@ -49,20 +41,12 @@ const TransactionsPage = () => {
 
       <TransactionSummaryStats />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Filters</CardTitle>
-          <CardDescription>Narrow down the list by budget, type, or date range.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <TransactionListFilters
-            value={filters}
-            budgets={budgets}
-            onChange={setFilters}
-            onReset={handleReset}
-          />
-        </CardContent>
-      </Card>
+      <TransactionFiltersCard
+        value={filters}
+        budgets={budgets}
+        onChange={setFilters}
+        onReset={handleReset}
+      />
 
       <TransactionsPanel
         title="All Transactions"

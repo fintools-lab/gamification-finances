@@ -37,8 +37,8 @@ interface TransactionsTableProps {
 
 /**
  * Notion-style transactions table: click any cell to edit it in place. The
- * list is newest first, so "+ New" sits at the top. Cards on mobile, a table
- * from md up. Used by the global and the budget transactions pages.
+ * list is newest first, so "+ New" sits at the top. Stacked rows below xl, a
+ * table from xl up. Used by the global and the budget transactions pages.
  */
 export const TransactionsTable = ({
   transactions,
@@ -135,10 +135,10 @@ export const TransactionsTable = ({
           </Button>
         )}
 
-        {/* Column headings, md and up. Each cell also carries its own label for screen readers. */}
+        {/* Column headings, xl and up. Each cell also carries its own label for screen readers. */}
         <div
           aria-hidden
-          className={cn("hidden pb-2 text-xs font-medium text-muted-foreground md:grid", TX_GRID)}
+          className={cn("hidden pb-2 text-xs font-medium text-muted-foreground xl:grid", TX_GRID)}
         >
           <span className="px-2">Date</span>
           <span className="px-2">Vendor</span>
@@ -148,10 +148,7 @@ export const TransactionsTable = ({
           <span />
         </div>
 
-        <ul
-          aria-label="Transactions"
-          className="space-y-2 md:space-y-0 md:divide-y md:divide-border md:border-y md:border-border"
-        >
+        <ul aria-label="Transactions" className="divide-y divide-border border-y border-border">
           {transactions.map((transaction) => (
             <TransactionEditableRow
               key={transaction.id}
