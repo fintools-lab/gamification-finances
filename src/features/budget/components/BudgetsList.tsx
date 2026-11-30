@@ -1,24 +1,29 @@
 import { Skeleton } from "@/components/ui";
 import { useBudgetsList } from "@/features/budget/api/budgetQueries";
-import { MonthlyBudgetTable } from "@/features/budget/components/MonthlyBudgetTable";
-import { YearlySummary } from "@/features/budget/components/YearlySummary";
+import { BudgetYearCalendar } from "@/features/budget/components/BudgetYearCalendar";
 import { ErrorPanel } from "@/shared/errors";
 
-export interface BudgetsListProps {
-  onCreate: () => void;
-}
-
-/** Loads all budgets and renders the yearly summary + monthly table. */
-export const BudgetsList = ({ onCreate }: BudgetsListProps) => {
+/**
+ * Loads all budgets (January's "Copy" needs last December) and shows them
+ * as a year of month tiles.
+ */
+export const BudgetsList = () => {
   const { data: budgets, isPending, isError, error, refetch } = useBudgetsList();
 
   if (isPending) {
     return (
-      <div className="space-y-stack" aria-busy="true">
-        <div className="grid gap-gutter md:grid-cols-3">
-          <Skeleton className="h-40" />
+      <div className="space-y-stack" aria-busy="true" aria-label="Loading budgets">
+        <Skeleton className="h-9 w-40" />
+        <div className="grid gap-gutter md:grid-cols-2 xl:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-28" />
+          ))}
         </div>
-        <Skeleton className="h-72 w-full" />
+        <div className="grid gap-gutter sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {Array.from({ length: 12 }, (_, i) => (
+            <Skeleton key={i} className="h-40" />
+          ))}
+        </div>
       </div>
     );
   }
@@ -29,10 +34,5 @@ export const BudgetsList = ({ onCreate }: BudgetsListProps) => {
     );
   }
 
-  return (
-    <>
-      <YearlySummary budgets={budgets} />
-      <MonthlyBudgetTable budgets={budgets} onCreate={onCreate} />
-    </>
-  );
+  return <BudgetYearCalendar budgets={budgets} />;
 };

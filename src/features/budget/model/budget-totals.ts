@@ -36,29 +36,6 @@ export const calculateBudgetTotals = (budget: Budget) => {
   };
 };
 
-export interface YearlyTotals {
-  income: number;
-  expense: number;
-  savings: number;
-}
-
-/** Planned income/expense/savings per year, across that year's budgets. */
-export const summarizeByYear = (budgets: Budget[]): Record<number, YearlyTotals> => {
-  const byYear: Record<number, YearlyTotals> = {};
-  for (const budget of budgets) {
-    const { totalIncome, totalExpense } = calculateBudgetTotals(budget);
-    const year = (byYear[budget.year] ??= { income: 0, expense: 0, savings: 0 });
-    year.income += totalIncome;
-    year.expense += totalExpense;
-    year.savings = year.income - year.expense;
-  }
-  return byYear;
-};
-
-/** Newest period first. */
-export const sortBudgetsByPeriodDesc = (budgets: Budget[]): Budget[] =>
-  [...budgets].sort((a, b) => b.year - a.year || b.month - a.month);
-
 /** Next calendar period after `source` (December rolls into next January). */
 export const nextPeriod = (source: Pick<Budget, "year" | "month">) => ({
   month: (source.month + 1) % 12,
