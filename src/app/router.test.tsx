@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { AuthProvider } from "@/app/providers/AuthProvider";
 import { createQueryClient } from "@/app/query-client";
 import { routes } from "@/app/router";
-import { buildLabel } from "@/config/env";
+import { env, releaseUrl } from "@/config/env";
 import { saveSession } from "@/features/auth";
 import { ThemeProvider } from "@/shared/theme";
 import { api, server } from "@/test/server";
@@ -52,8 +52,22 @@ describe("router", () => {
 
     expect(await screen.findByRole("heading", { name: "Accounts" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
-    // The running build is named in the sidebar (bug reports).
-    expect(screen.getByText(buildLabel())).toBeInTheDocument();
+  });
+
+  it("shows the running version (linked to its release) and links the GitHub repo", async () => {
+    signIn();
+    renderApp("/accounts");
+
+    const version = await screen.findByRole("link", {
+      name: `Version ${env.appVersion} release notes (opens in a new tab)`,
+    });
+    expect(version).toHaveTextContent(`v${env.appVersion}`);
+    expect(version).toHaveAttribute("href", releaseUrl());
+
+    const repo = screen.getByRole("link", { name: "Source code on GitHub (opens in a new tab)" });
+    expect(repo).toHaveAttribute("href", env.repoUrl);
+    expect(repo).toHaveAttribute("target", "_blank");
+    expect(repo.getAttribute("rel")).toContain("noopener");
   });
 
   it("marks the current page in the sidebar; Dashboard links to the index route", async () => {

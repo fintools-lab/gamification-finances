@@ -50,6 +50,8 @@ export const env = {
   appVersion: __APP_VERSION__,
   /** Full git SHA of this build, or "dev" for local builds (build-time). */
   appCommit: __APP_COMMIT__,
+  /** Source repository, from package.json `repository` (build-time). */
+  repoUrl: __APP_REPO_URL__,
 
   /** Whether to emit verbose client-side logs */
   enableDebugLogs: parseBool(import.meta.env.VITE_ENABLE_DEBUG_LOGS, import.meta.env.DEV),
@@ -60,7 +62,22 @@ export const env = {
  * build. Local builds read "v0.3.0 · dev".
  */
 export const buildLabel = (version = env.appVersion, commit = env.appCommit): string =>
-  `v${version} · ${commit === "dev" ? "dev" : commit.slice(0, 7)}`;
+  `v${version} · ${shortCommit(commit)}`;
+
+/** Tag prefix release-please uses (`package-name` in release-please-config.json). */
+const RELEASE_TAG_PREFIX = "finances-gamification-v";
+
+/** The GitHub Release page for this version. */
+export const releaseUrl = (version = env.appVersion, repo = env.repoUrl): string =>
+  `${repo}/releases/tag/${RELEASE_TAG_PREFIX}${version}`;
+
+/** The commit this build came from, or `null` for local ("dev") builds. */
+export const commitUrl = (commit = env.appCommit, repo = env.repoUrl): string | null =>
+  commit === "dev" ? null : `${repo}/commit/${commit}`;
+
+/** "1a2b3c4" (short SHA), or "dev" for local builds. */
+export const shortCommit = (commit = env.appCommit): string =>
+  commit === "dev" ? "dev" : commit.slice(0, 7);
 
 export const isStaging = env.appEnv === "staging";
 export const isProduction = env.appEnv === "production";
