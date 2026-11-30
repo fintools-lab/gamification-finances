@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { render } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { createMemoryRouter, RouterProvider } from "react-router";
@@ -51,14 +51,16 @@ describe("router", () => {
     renderApp("/accounts");
 
     expect(await screen.findByRole("heading", { name: "Accounts" })).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
+    // Sidebar (≥ md) and phone tab bar (< md); CSS shows one, jsdom has no CSS.
+    expect(screen.getAllByRole("navigation", { name: "Main" })).toHaveLength(2);
   });
 
   it("shows the running version (linked to its release) and links the GitHub repo", async () => {
     signIn();
     renderApp("/accounts");
 
-    const version = await screen.findByRole("link", {
+    // Sidebar footer (≥ md) and below the page on phones.
+    const [version] = await screen.findAllByRole("link", {
       name: `Version ${env.appVersion} release notes (opens in a new tab)`,
     });
     expect(version).toHaveTextContent(`v${env.appVersion}`);
@@ -70,18 +72,30 @@ describe("router", () => {
     expect(repo.getAttribute("rel")).toContain("noopener");
   });
 
-  it("marks the current page in the sidebar; Dashboard links to the index route", async () => {
+  it("marks the current page in both navs; Dashboard (Home) links to the index route", async () => {
     signIn();
     renderApp("/accounts");
 
-    const nav = await screen.findByRole("navigation", { name: "Main" });
-    const accounts = await screen.findByRole("link", { name: "Accounts" });
-    const dashboard = screen.getByRole("link", { name: "Dashboard" });
+    await screen.findByRole("heading", { name: "Accounts" });
+    const [sidebar, tabBar] = screen.getAllByRole("navigation", { name: "Main" });
 
-    expect(nav).toContainElement(accounts);
+    // Sidebar: full labels (sr-only in the icon rail, so still the link names).
+    const accounts = within(sidebar).getByRole("link", { name: "Accounts" });
+    const dashboard = within(sidebar).getByRole("link", { name: "Dashboard" });
     expect(accounts).toHaveAttribute("aria-current", "page");
     expect(dashboard).toHaveAttribute("href", "/");
     expect(dashboard).not.toHaveAttribute("aria-current");
+
+    // Phone tab bar: short labels where the full one doesn't fit.
+    expect(within(tabBar).getByRole("link", { name: "Accounts" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(within(tabBar).getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
+    expect(within(tabBar).getByRole("link", { name: "Activity" })).toHaveAttribute(
+      "href",
+      "/transactions",
+    );
   });
 
   it("redirects unknown URLs home (then to login when signed out)", async () => {
