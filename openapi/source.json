@@ -1,3 +1,5 @@
 {
-  "source": "https://raw.githubusercontent.com/monzter50/api-gamification-finances/development/openapi-schema.json"
+  "source": "monzter50/api-gamification-finances/openapi-schema.json",
+  "ref": "development",
+  "commit": "827a7fc"
 }
