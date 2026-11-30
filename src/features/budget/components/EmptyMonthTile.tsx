@@ -43,8 +43,14 @@ export const EmptyMonthTile = ({
     >
       <MonthHeading name={name} isCurrent={isCurrent} />
       <p className="text-xs text-muted-foreground">Not planned yet</p>
-      <div className="mt-auto flex flex-col gap-2">
-        <Button size="sm" onClick={onPlan} disabled={disabled} aria-label={`Plan ${name} ${year}`}>
+      <div className="mt-auto flex gap-2 sm:flex-col">
+        <Button
+          size="sm"
+          className="flex-1 sm:flex-none"
+          onClick={onPlan}
+          disabled={disabled}
+          aria-label={`Plan ${name} ${year}`}
+        >
           <Plus aria-hidden="true" />
           {isCreating ? "Creating…" : `Plan ${name}`}
         </Button>
@@ -52,6 +58,7 @@ export const EmptyMonthTile = ({
           <Button
             size="sm"
             variant="outline"
+            className="flex-1 sm:flex-none"
             onClick={() => onCopy(previousBudget)}
             disabled={disabled}
             aria-label={`Copy ${periodLabel(previousBudget)} into ${name} ${year}`}

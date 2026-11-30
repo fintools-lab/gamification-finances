@@ -14,12 +14,12 @@ export const BudgetsList = () => {
     return (
       <div className="space-y-stack" aria-busy="true" aria-label="Loading budgets">
         <Skeleton className="h-9 w-40" />
-        <div className="grid gap-gutter sm:grid-cols-3">
+        <div className="grid gap-gutter md:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-28" />
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-gutter md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid gap-gutter sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 12 }, (_, i) => (
             <Skeleton key={i} className="h-40" />
           ))}

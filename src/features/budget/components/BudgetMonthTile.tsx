@@ -13,9 +13,12 @@ export interface BudgetMonthTileProps {
   isCurrent: boolean;
 }
 
-/** Shared tile frame: same size planned or not, so the grid stays even. */
+/**
+ * Shared tile frame: same size planned or not (from `sm`), so the grid stays
+ * even. Phones stack one column, so tiles there are only as tall as needed.
+ */
 export const MONTH_TILE =
-  "flex h-full min-h-40 flex-col gap-2 rounded-lg border bg-card p-4 shadow-xs";
+  "flex h-full flex-col gap-2 rounded-lg border bg-card p-4 shadow-xs sm:min-h-40";
 
 // TODO(i18n)
 /** A planned month: net savings up top, planned income/expenses, savings rate. */
@@ -40,7 +43,7 @@ export const BudgetMonthTile = ({ budget, isCurrent }: BudgetMonthTileProps) => 
     >
       <MonthHeading name={MONTHS[budget.month]} isCurrent={isCurrent} />
       <div id={figuresId} className="flex flex-1 flex-col gap-2">
-        <Money value={savings} currency={BUDGET_CURRENCY} tone="auto" signed size="lg" />
+        <Money value={savings} currency={BUDGET_CURRENCY} tone="auto" signed size="md" />
         <dl className="grid grid-cols-[auto_1fr] gap-x-2 text-xs text-muted-foreground">
           <dt>In</dt>
           <dd className="text-right">

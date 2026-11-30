@@ -58,7 +58,7 @@ export const BudgetYearCalendar = ({ budgets }: BudgetYearCalendarProps) => {
         </Button>
       </div>
 
-      <div className="grid gap-gutter sm:grid-cols-3">
+      <div className="grid gap-gutter md:grid-cols-2 xl:grid-cols-3">
         <Stat
           label="Planned income"
           value={totals.income}
@@ -71,11 +71,17 @@ export const BudgetYearCalendar = ({ budgets }: BudgetYearCalendarProps) => {
           currency={BUDGET_CURRENCY}
           tone="expense"
         />
-        <Stat label="Net savings" value={totals.savings} currency={BUDGET_CURRENCY} tone="auto" />
+        <Stat
+          label="Net savings"
+          value={totals.savings}
+          currency={BUDGET_CURRENCY}
+          tone="auto"
+          className="md:col-span-2 xl:col-span-1"
+        />
       </div>
 
       <ol
-        className="grid grid-cols-2 gap-gutter md:grid-cols-3 lg:grid-cols-4"
+        className="grid gap-gutter sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         aria-label={`${year} by month`}
       >
         {months.map((slot) => (
