@@ -2,8 +2,11 @@ import { commitUrl, env, releaseUrl, shortCommit } from "@/config/env";
 import { cn } from "@/lib/utils";
 
 interface BuildInfoProps {
-  /** Narrow sidebar: show only the version. */
-  collapsed: boolean;
+  /**
+   * When to show only the version (narrow spaces): never, always, or below
+   * `lg` (the sidebar is an icon rail on tablets).
+   */
+  compact?: "never" | "always" | "below-lg";
 }
 
 const LINK =
@@ -14,14 +17,16 @@ const LINK =
  * Which build is running, so a bug report can name it: the version opens its
  * GitHub Release, the short SHA opens the commit. Local builds show "dev".
  */
-export const BuildInfo = ({ collapsed }: BuildInfoProps) => {
+export const BuildInfo = ({ compact = "never" }: BuildInfoProps) => {
   const commitHref = commitUrl();
 
   return (
     <p
       className={cn(
         "pt-4 font-mono text-xs text-muted-foreground tabular-nums",
-        collapsed ? "text-center" : "px-3",
+        compact === "never" && "px-3",
+        compact === "always" && "text-center",
+        compact === "below-lg" && "text-center lg:px-3 lg:text-left",
       )}
     >
       <a
@@ -33,8 +38,8 @@ export const BuildInfo = ({ collapsed }: BuildInfoProps) => {
       >
         v{env.appVersion}
       </a>
-      {!collapsed && (
-        <>
+      {compact !== "always" && (
+        <span className={compact === "below-lg" ? "hidden lg:inline" : undefined}>
           {" · "}
           {commitHref ? (
             <a
@@ -50,7 +55,7 @@ export const BuildInfo = ({ collapsed }: BuildInfoProps) => {
           ) : (
             shortCommit()
           )}
-        </>
+        </span>
       )}
     </p>
   );
