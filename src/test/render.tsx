@@ -14,6 +14,8 @@ interface RenderWithProvidersOptions extends RenderOptions {
    * `{ path: "/budget/:id/expense", url: "/budget/b1/expense" }`.
    */
   route?: { path: string; url: string };
+  /** Start URL when `ui` brings its own <Routes>, e.g. "/budget?year=2026". */
+  url?: string;
 }
 
 /**
@@ -23,7 +25,7 @@ interface RenderWithProvidersOptions extends RenderOptions {
  */
 export const renderWithProviders = (
   ui: ReactElement,
-  { signedIn = true, route, ...options }: RenderWithProvidersOptions = {},
+  { signedIn = true, route, url, ...options }: RenderWithProvidersOptions = {},
 ) => {
   if (signedIn) localStorage.setItem("authToken", "test-token");
 
@@ -36,7 +38,7 @@ export const renderWithProviders = (
   const user = userEvent.setup();
   const result = render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={route ? [route.url] : undefined}>
+      <MemoryRouter initialEntries={route ? [route.url] : url ? [url] : undefined}>
         {route ? (
           <Routes>
             <Route path={route.path} element={ui} />

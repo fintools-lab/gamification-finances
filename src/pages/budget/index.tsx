@@ -12,7 +12,7 @@ const BudgetListPage = () => {
     <div className="space-y-stack">
       <PageHeader
         title="Budget Manager"
-        description="Plan each month's income and expenses."
+        description="Your year at a glance. Open a month, or plan an empty one."
         actions={
           <Button onClick={handleCreate}>
             <Plus aria-hidden="true" />
@@ -20,7 +20,7 @@ const BudgetListPage = () => {
           </Button>
         }
       />
-      <BudgetsList onCreate={handleCreate} />
+      <BudgetsList />
       {isCreating && <CreateBudgetModal onClose={() => setIsCreating(false)} />}
     </div>
   );
