@@ -4,6 +4,10 @@
   "packageManager": "yarn@1.22.22",
   "version": "0.1.1",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/monzter50/gamification-finances"
+  },
   "scripts": {
     "dev": "vite",
     "dev:staging": "vite --mode staging",
