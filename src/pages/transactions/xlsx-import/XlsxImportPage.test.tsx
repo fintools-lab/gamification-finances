@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
@@ -46,6 +46,44 @@ describe("Excel import page", () => {
     // Missing lists in the response become empty, not a crash.
     expect(screen.getByText("Income items (0)")).toBeInTheDocument();
     expect(parseCalls).toBe(1);
+  });
+
+  it("names every review field for screen readers (tables never did)", async () => {
+    emptyLists();
+    server.use(
+      http.post(api("/transactions/import/xlsx/parse"), () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            transactions: [{ date: "2026-05-02", amount: 80, vendor: "OXXO", type: "expense" }],
+            incomeItems: [{ description: "Salary", amount: 30000 }],
+            expenseItems: [{ description: "Food", amount: 3000, type: "Variable" }],
+            paymentSources: ["BBVA"],
+          },
+        }),
+      ),
+    );
+    const { user } = renderWithProviders(<XlsxImportPage />);
+
+    await user.upload(screen.getByLabelText("Excel workbook"), workbook());
+
+    const txList = await screen.findByRole("list", { name: "Transactions to import" });
+    expect(within(txList).getByRole("textbox", { name: "Vendor" })).toHaveValue("OXXO");
+    expect(within(txList).getByRole("textbox", { name: "Amount" })).toBeInTheDocument();
+    expect(within(txList).getByRole("combobox", { name: "Type" })).toBeInTheDocument();
+
+    const income = screen.getByRole("list", { name: "Income items" });
+    expect(within(income).getByRole("textbox", { name: "Description" })).toHaveValue("Salary");
+    // A missing type/account is an error, and the error describes its field.
+    const account = within(income).getByRole("combobox", { name: "Account" });
+    expect(account).toHaveAttribute("aria-invalid", "true");
+    expect(account).toHaveAccessibleDescription(/pick an account/i);
+
+    const expense = screen.getByRole("list", { name: "Expense items" });
+    expect(within(expense).getByRole("textbox", { name: "Description" })).toHaveValue("Food");
+
+    // Each payment source labels its account select.
+    expect(screen.getByRole("combobox", { name: "BBVA" })).toBeInTheDocument();
   });
 
   it("shows the backend's reason when the workbook can't be read", async () => {

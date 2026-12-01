@@ -33,9 +33,10 @@ export const BudgetItemsPagination = ({
   onItemsPerPageChange,
 }: BudgetItemsPaginationProps) => (
   <div className="flex flex-wrap items-center justify-between gap-3">
-    <div className="flex items-center gap-3">
+    {/* Each group wraps as a whole; never "Rows per / page" on two lines. */}
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <div className="flex items-center gap-2">
-        <span className="text-sm text-muted-foreground">Rows per page</span>
+        <span className="whitespace-nowrap text-sm text-muted-foreground">Rows per page</span>
         <Select value={String(itemsPerPage)} onValueChange={(v) => onItemsPerPageChange(Number(v))}>
           <SelectTrigger className="h-8 w-[72px]">
             <SelectValue />
@@ -49,7 +50,7 @@ export const BudgetItemsPagination = ({
           </SelectContent>
         </Select>
       </div>
-      <p className="text-sm text-muted-foreground">
+      <p className="whitespace-nowrap text-sm text-muted-foreground">
         Page {currentPage} of {totalPages} ({totalItems} total)
       </p>
     </div>

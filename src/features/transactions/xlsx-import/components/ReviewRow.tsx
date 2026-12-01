@@ -9,15 +9,21 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  TableCell,
-  TableRow,
 } from "@/components/ui";
+import { ReviewField } from "@/features/transactions/xlsx-import/components/ReviewField";
+import { REVIEW_ROW } from "@/features/transactions/xlsx-import/components/reviewLayout";
+import {
+  TX_REVIEW_CELL as CELL,
+  TX_REVIEW_COLS,
+  TX_REVIEW_FROM as FROM,
+} from "@/features/transactions/xlsx-import/components/reviewTransactionsLayout";
 import type {
   ParsedTransaction,
   ReviewTransaction,
   TransactionType,
   TxRowErrors,
 } from "@/features/transactions/xlsx-import/model/types";
+import { cn } from "@/lib/utils";
 
 interface ReviewRowProps {
   row: ReviewTransaction;
@@ -29,66 +35,80 @@ interface ReviewRowProps {
   onDelete: (id: string) => void;
 }
 
+// TODO(i18n)
+/** One parsed transaction, editable before import. */
 export const ReviewRow = ({ row, currency, errors, onEdit, onDelete }: ReviewRowProps) => (
-  <TableRow>
-    <TableCell className="align-top">
-      <Input
-        type="date"
-        value={row.date ? row.date.slice(0, 10) : ""}
-        aria-invalid={errors?.date ? "true" : "false"}
-        onChange={(e) => onEdit(row._id, { date: e.target.value })}
-      />
-      {errors?.date ? <p className="mt-1 text-xs text-danger">{errors.date}</p> : null}
-    </TableCell>
+  <li className={cn(REVIEW_ROW, TX_REVIEW_COLS)}>
+    <ReviewField label="Date" from={FROM} error={errors?.date} className={CELL.date}>
+      {(a11y) => (
+        <Input
+          {...a11y}
+          type="date"
+          value={row.date ? row.date.slice(0, 10) : ""}
+          onChange={(e) => onEdit(row._id, { date: e.target.value })}
+        />
+      )}
+    </ReviewField>
 
-    <TableCell className="align-top">
-      <Input
-        value={row.vendor}
-        placeholder="Vendor"
-        aria-invalid={errors?.vendor ? "true" : "false"}
-        onChange={(e) => onEdit(row._id, { vendor: e.target.value })}
-      />
-      {errors?.vendor ? <p className="mt-1 text-xs text-danger">{errors.vendor}</p> : null}
-    </TableCell>
+    <ReviewField label="Vendor" from={FROM} error={errors?.vendor} className={CELL.vendor}>
+      {(a11y) => (
+        <Input
+          {...a11y}
+          value={row.vendor}
+          placeholder="Vendor"
+          onChange={(e) => onEdit(row._id, { vendor: e.target.value })}
+        />
+      )}
+    </ReviewField>
 
-    <TableCell className="align-top">
-      <MoneyInput
-        value={row.amount ?? null}
-        currency={currency}
-        aria-invalid={errors?.amount ? "true" : "false"}
-        onChange={(v) => onEdit(row._id, { amount: v ?? 0 })}
-      />
-      {errors?.amount ? <p className="mt-1 text-xs text-danger">{errors.amount}</p> : null}
-    </TableCell>
+    <ReviewField label="Amount" from={FROM} error={errors?.amount} className={CELL.amount}>
+      {(a11y) => (
+        <MoneyInput
+          {...a11y}
+          value={row.amount ?? null}
+          currency={currency}
+          onChange={(v) => onEdit(row._id, { amount: v ?? 0 })}
+        />
+      )}
+    </ReviewField>
 
-    <TableCell className="align-top">
-      <Select
-        value={row.type}
-        onValueChange={(v) => onEdit(row._id, { type: v as TransactionType })}
-      >
-        <SelectTrigger className="w-28">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="income">Income</SelectItem>
-          <SelectItem value="expense">Expense</SelectItem>
-        </SelectContent>
-      </Select>
-    </TableCell>
+    <ReviewField label="Type" from={FROM} className={CELL.type}>
+      {(a11y) => (
+        <Select
+          value={row.type}
+          onValueChange={(v) => onEdit(row._id, { type: v as TransactionType })}
+        >
+          <SelectTrigger {...a11y}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="income">Income</SelectItem>
+            <SelectItem value="expense">Expense</SelectItem>
+          </SelectContent>
+        </Select>
+      )}
+    </ReviewField>
 
-    <TableCell className="align-top">
-      <Input
-        value={row.description ?? ""}
-        placeholder="—"
-        onChange={(e) => onEdit(row._id, { description: e.target.value })}
-      />
-    </TableCell>
+    <ReviewField label="Description" from={FROM} className={CELL.description}>
+      {(a11y) => (
+        <Input
+          {...a11y}
+          value={row.description ?? ""}
+          placeholder="—"
+          onChange={(e) => onEdit(row._id, { description: e.target.value })}
+        />
+      )}
+    </ReviewField>
 
-    <TableCell className="align-top">
-      <span className="text-xs text-muted-foreground">{row.paymentSource ?? "— (default)"}</span>
-    </TableCell>
+    {/* Read-only: accounts come from the payment-source map above. */}
+    <div className={cn(CELL.source, "min-w-0 space-y-1")}>
+      <span className="block text-xs font-medium text-muted-foreground xl:sr-only">Source</span>
+      <p className="truncate py-2 text-sm text-muted-foreground">
+        {row.paymentSource ?? "— (default)"}
+      </p>
+    </div>
 
-    <TableCell className="align-top">
+    <div className={CELL.remove}>
       <Button
         variant="ghost"
         size="icon"
@@ -97,6 +117,6 @@ export const ReviewRow = ({ row, currency, errors, onEdit, onDelete }: ReviewRow
       >
         <Trash2 className="text-danger" />
       </Button>
-    </TableCell>
-  </TableRow>
+    </div>
+  </li>
 );

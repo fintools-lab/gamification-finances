@@ -26,7 +26,7 @@ export type BudgetItemOption = InlineSelectOption;
 /**
  * Grid shared by the header, the rows and the "+ New" row so columns line up.
  *
- * Mobile, each row is a card:      md and up, one table row:
+ * Mobile, each row is a stacked item: md and up, one table row:
  *   [description ........][⋯]        description | type | account | amount | ⋯
  *   [type ][account / amount ]
  *   [amount (income) ........]
@@ -50,7 +50,7 @@ export const BUDGET_ITEM_CELL = {
 } as const;
 
 /** Card on mobile, flat table row from md up. */
-export const BUDGET_ITEM_ROW_SURFACE =
-  "rounded-lg border border-border bg-card p-2 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:py-1";
+/** A divided list item; the list draws the dividers (no card inside the panel card). */
+export const BUDGET_ITEM_ROW_SURFACE = "py-2 md:py-1";
 
 export const NO_ACCOUNTS_MESSAGE = "No accounts yet. Create one on the Accounts page.";
