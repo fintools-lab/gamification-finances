@@ -23,6 +23,12 @@ export {
 export { TransactionsPanel, type TransactionsPanelProps } from "./components/TransactionsPanel";
 export { TransactionSummaryStats } from "./components/TransactionSummaryStats";
 export { TransactionTotalsStats } from "./components/TransactionTotalsStats";
+// Dashboard cards.
+export {
+  MonthlySummaryStats,
+  type MonthlySummaryStatsProps,
+} from "./components/MonthlySummaryStats";
+export { RecentActivityCard } from "./components/RecentActivityCard";
 export { XlsxImportFlow } from "./xlsx-import/components/XlsxImportFlow";
 
 export {

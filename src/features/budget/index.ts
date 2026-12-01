@@ -20,6 +20,7 @@ export {
 } from "./api/useBudgetItemMutations";
 
 export { BudgetOverview } from "./components/BudgetOverview";
+export { MonthBudgetCard, type MonthBudgetCardProps } from "./components/MonthBudgetCard";
 export { BudgetPageShell, type BudgetPageShellProps } from "./components/BudgetPageShell";
 export { BudgetsList } from "./components/BudgetsList";
 export { CreateBudgetModal } from "./components/CreateBudgetModal";

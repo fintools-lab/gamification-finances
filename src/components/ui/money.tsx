@@ -55,7 +55,19 @@ const sizeClass: Record<MoneySize, string> = {
 };
 
 export const Money = React.forwardRef<HTMLSpanElement, MoneyProps>(
-  ({ value, currency = "USD", locale, tone = "neutral", signed = false, size = "md", className, ...rest }, ref) => {
+  (
+    {
+      value,
+      currency = "USD",
+      locale,
+      tone = "neutral",
+      signed = false,
+      size = "md",
+      className,
+      ...rest
+    },
+    ref,
+  ) => {
     // <Money> is the single sanctioned place for Intl.NumberFormat currency.
     /* eslint-disable no-restricted-syntax */
     const formatter = React.useMemo(
@@ -74,7 +86,13 @@ export const Money = React.forwardRef<HTMLSpanElement, MoneyProps>(
         ref={ref}
         // a11y: screen readers read "negative twelve dollars" not "minus sign 12"
         aria-label={formatter.format(value)}
-        className={cn("font-mono tabular-nums font-medium", sizeClass[size], toneClass[tone](value), className)}
+        // nowrap: an amount must never break after its sign ("−" alone on a line).
+        className={cn(
+          "whitespace-nowrap font-mono tabular-nums font-medium",
+          sizeClass[size],
+          toneClass[tone](value),
+          className,
+        )}
         {...rest}
       >
         {formatter.format(value)}

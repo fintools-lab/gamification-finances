@@ -41,7 +41,7 @@ export const SavingsGoalCard = ({ progress: p, loading }: SavingsGoalCardProps) 
             aria-label="Savings goal progress"
             className={p.goalReached ? "bg-success/20" : undefined}
           />
-          <div className="flex justify-between text-xs text-muted-foreground">
+          <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground">
             <Money value={p.totalSavings} currency={CURRENCY} size="sm" />
             <Money value={p.savingsGoal} currency={CURRENCY} size="sm" />
           </div>

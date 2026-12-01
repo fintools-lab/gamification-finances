@@ -279,6 +279,10 @@ import { BentoGrid, BentoItem } from "@/components/ui";
 - Gutter is fixed at **24px** (`gap-gutter`). Don't override per-grid.
 - Spans are constrained to **4 / 6 / 7 / 8 / 12**. `rows={2}` for tall tiles.
 - Collapses to a **single column below `md`** automatically.
+- `from="lg" | "xl"` keeps an item full width until that breakpoint. Use it
+  when a narrow span gets cramped beside the sidebar (tablets: icon rail;
+  `lg`: full sidebar). E.g. the dashboard's budget (8) + accounts (4) row:
+  `<BentoItem span={4} from="xl">`.
 
 ### Layout tokens
 
