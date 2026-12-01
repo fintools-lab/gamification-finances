@@ -3,5 +3,7 @@ export { accountsListQuery, useAccountsList } from "./api/accountsQueries";
 export { useCreateAccount, useDeleteAccount, useUpdateAccount } from "./api/useAccountMutations";
 export { AccountFormModal, type AccountFormModalProps } from "./components/AccountFormModal";
 export { AccountsGrid, type AccountsGridProps } from "./components/AccountsGrid";
+export { TopAccountsCard } from "./components/TopAccountsCard";
+export { TotalBalanceStat } from "./components/TotalBalanceStat";
 export { DeleteAccountModal, type DeleteAccountModalProps } from "./components/DeleteAccountModal";
 export { ACCOUNT_TYPE_OPTIONS } from "./model/account-types";

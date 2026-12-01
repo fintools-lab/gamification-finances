@@ -113,8 +113,17 @@ export const AccountMappingPanel = ({
         <div className="space-y-2">
           <p className="text-sm font-medium text-foreground">Payment sources</p>
           {paymentSources.map((source) => (
-            <div key={source} className="flex items-center justify-between gap-4">
-              <span className="text-sm text-muted-foreground">{source}</span>
+            // Name beside its select (not pushed to the far edge); the name labels it.
+            <div
+              key={source}
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 sm:grid-cols-[10rem_auto] sm:justify-start"
+            >
+              <Label
+                htmlFor={`xlsx-source-${source}`}
+                className="truncate font-normal text-muted-foreground"
+              >
+                {source}
+              </Label>
               <AccountSelect
                 id={`xlsx-source-${source}`}
                 value={accountMapping[source] ?? null}

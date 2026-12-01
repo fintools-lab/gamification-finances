@@ -37,7 +37,7 @@ export function TransactionListFilters({
     value.budgetId !== "" || value.type !== "all" || value.startDate !== "" || value.endDate !== "";
 
   return (
-    <div className="grid gap-3 md:grid-cols-[1fr_1fr_1fr_1fr_auto] items-end">
+    <div className="grid items-end gap-3 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1fr_auto]">
       <div className="flex flex-col space-y-1.5">
         <Label htmlFor="filter-budget">Budget</Label>
         <Select
@@ -103,7 +103,7 @@ export function TransactionListFilters({
         size="sm"
         onClick={onReset}
         disabled={!hasAny}
-        className="h-9"
+        className="h-9 md:col-span-2 md:justify-self-end xl:col-span-1"
       >
         <X className="h-4 w-4 mr-1" />
         Clear

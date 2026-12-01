@@ -35,13 +35,32 @@ export type BentoSpan = 4 | 6 | 7 | 8 | 12;
 /** Allowed row spans for tall tiles. */
 export type BentoRows = 1 | 2;
 
+/** Breakpoint from which an item takes its span; below it, it's full width. */
+export type BentoFrom = "md" | "lg" | "xl";
+
 // Full literal class names so Tailwind's JIT scanner keeps them.
-const SPAN_CLASS: Record<BentoSpan, string> = {
-  4: "md:col-span-4",
-  6: "md:col-span-6",
-  7: "md:col-span-7",
-  8: "md:col-span-8",
-  12: "md:col-span-12",
+const SPAN_CLASS: Record<BentoFrom, Record<BentoSpan, string>> = {
+  md: {
+    4: "md:col-span-4",
+    6: "md:col-span-6",
+    7: "md:col-span-7",
+    8: "md:col-span-8",
+    12: "md:col-span-12",
+  },
+  lg: {
+    4: "md:col-span-12 lg:col-span-4",
+    6: "md:col-span-12 lg:col-span-6",
+    7: "md:col-span-12 lg:col-span-7",
+    8: "md:col-span-12 lg:col-span-8",
+    12: "md:col-span-12",
+  },
+  xl: {
+    4: "md:col-span-12 xl:col-span-4",
+    6: "md:col-span-12 xl:col-span-6",
+    7: "md:col-span-12 xl:col-span-7",
+    8: "md:col-span-12 xl:col-span-8",
+    12: "md:col-span-12",
+  },
 };
 
 const ROW_CLASS: Record<BentoRows, string> = {
@@ -50,15 +69,21 @@ const ROW_CLASS: Record<BentoRows, string> = {
 };
 
 export interface BentoItemProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Columns to span on the 12-col grid (md+). Defaults to full width. */
+  /** Columns to span on the 12-col grid. Defaults to full width. */
   span?: BentoSpan;
+  /**
+   * Breakpoint from which `span` applies (full width below it). Default `md`.
+   * Use `lg`/`xl` for content that gets cramped next to the sidebar, e.g. a
+   * span-4 list on a tablet.
+   */
+  from?: BentoFrom;
   /** Rows to span for tall tiles. Defaults to 1. */
   rows?: BentoRows;
 }
 
 export const BentoItem = React.forwardRef<HTMLDivElement, BentoItemProps>(
-  ({ span = 12, rows = 1, className, ...props }, ref) => (
-    <div ref={ref} className={cn(SPAN_CLASS[span], ROW_CLASS[rows], className)} {...props} />
+  ({ span = 12, from = "md", rows = 1, className, ...props }, ref) => (
+    <div ref={ref} className={cn(SPAN_CLASS[from][span], ROW_CLASS[rows], className)} {...props} />
   ),
 );
 BentoItem.displayName = "BentoItem";

@@ -63,11 +63,12 @@ export const BudgetItemsSection = ({
       <Stat label={statLabel} value={total} currency={BUDGET_CURRENCY} tone={kind} />
 
       <Card>
-        <CardHeader>
+        {/* Rows need the width on phones: lighter side padding below sm. */}
+        <CardHeader className="px-4 sm:px-6">
           <CardTitle>{title}</CardTitle>
           <CardDescription>Click any cell to edit it. Use “New” to add a row.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 px-4 sm:px-6">
           <BudgetItemsFilters
             search={table.search}
             onSearchChange={table.setSearch}

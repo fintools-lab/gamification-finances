@@ -133,10 +133,7 @@ export const TransactionDraftRow = ({
       noValidate
       aria-label="New transaction"
       onSubmit={handleSubmit}
-      className={cn(
-        "grid rounded-lg border border-ring/50 bg-muted/40 p-2 md:rounded-md md:p-1",
-        TX_GRID,
-      )}
+      className={cn("grid rounded-md border border-ring/50 bg-muted/40 p-2 xl:p-1", TX_GRID)}
     >
       <div className={TX_CELL.date}>
         <Input

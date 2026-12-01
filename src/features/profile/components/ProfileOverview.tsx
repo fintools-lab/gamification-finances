@@ -30,10 +30,10 @@ export const ProfileOverview = () => {
   return (
     <>
       <BentoGrid>
-        <BentoItem span={8}>
+        <BentoItem span={8} from="xl">
           <LevelProgressCard progress={progress} loading={loading} />
         </BentoItem>
-        <BentoItem span={4}>
+        <BentoItem span={4} from="xl">
           <SavingsGoalCard progress={progress} loading={loading} />
         </BentoItem>
       </BentoGrid>

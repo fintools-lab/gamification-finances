@@ -127,10 +127,7 @@ export const BudgetItemsTable = ({
           <span />
         </div>
 
-        <ul
-          aria-label={listLabel}
-          className="space-y-2 md:space-y-0 md:divide-y md:divide-border md:border-y md:border-border"
-        >
+        <ul aria-label={listLabel} className="divide-y divide-border border-y border-border">
           {items.map((item) =>
             item.id ? (
               <BudgetItemEditableRow

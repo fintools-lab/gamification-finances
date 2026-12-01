@@ -55,7 +55,8 @@ export const LevelProgressCard = ({ progress: p, loading }: LevelProgressCardPro
         />
       )}
 
-      <div className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
+      {/* 4 across while the card is full width (md–lg); 2 at xl, where it shares the row. */}
+      <div className="grid grid-cols-2 gap-3 pt-2 md:grid-cols-4 xl:grid-cols-2 2xl:grid-cols-4">
         <StatCell
           icon={Flame}
           label="Streak"

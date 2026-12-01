@@ -64,13 +64,16 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
       </CardHeader>
       <form onSubmit={onSubmit} noValidate>
         <CardContent className="space-y-6">
-          <div className="flex items-center space-x-4">
-            <Avatar className="h-20 w-20">
+          <div className="flex items-center gap-4">
+            <Avatar className="h-20 w-20 shrink-0">
               <AvatarFallback className="text-lg">{initial}</AvatarFallback>
             </Avatar>
-            <div className="flex flex-col">
-              <span className="text-lg font-semibold">{profile.name || "—"}</span>
-              <span className="text-sm text-muted-foreground">{profile.email || "—"}</span>
+            <div className="flex min-w-0 flex-col">
+              <span className="break-words text-lg font-semibold">{profile.name || "—"}</span>
+              {/* Emails have no spaces: let a long one wrap anywhere, never overflow. */}
+              <span className="break-all text-sm text-muted-foreground">
+                {profile.email || "—"}
+              </span>
             </div>
           </div>
 

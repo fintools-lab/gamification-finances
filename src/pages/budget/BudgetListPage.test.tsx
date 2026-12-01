@@ -1,49 +1,140 @@
 import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { Route, Routes, useLocation, useParams } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import BudgetListPage from "@/pages/budget";
 import { renderWithProviders } from "@/test/render";
 import { api, server } from "@/test/server";
 import type { Budget } from "@/types/budget";
 
-const budget = (overrides: Partial<Budget> = {}): Budget => ({
-  id: "b1",
+const budget = (id: string, year: number, month: number): Budget => ({
+  id,
   userId: "u1",
-  year: 2026,
-  month: 4,
+  year,
+  month,
   incomeItems: [
-    { id: "i1", description: "Salary", amount: 30000, type: "Transfer", accountId: "a1" },
+    { id: `${id}-i`, description: "Salary", amount: 30000, type: "Transfer", accountId: "a1" },
   ],
-  expenseItems: [{ id: "e1", description: "Rent", amount: 9000, type: "Fixed" }],
+  expenseItems: [{ id: `${id}-e`, description: "Rent", amount: 9000, type: "Fixed" }],
   createdAt: "",
   updatedAt: "",
-  ...overrides,
 });
 
 const listReturns = (budgets: Budget[]) =>
   http.get(api("/budgets"), () => HttpResponse.json({ success: true, data: budgets }));
 
-describe("Budget list page", () => {
-  it("lists budgets newest first with links to each one", async () => {
-    server.use(listReturns([budget({ id: "old", month: 3 }), budget({ id: "new", month: 4 })]));
+const BudgetDetailStub = () => <p>Budget {useParams().id}</p>;
+const YearProbe = () => <p data-testid="search">{useLocation().search}</p>;
 
-    renderWithProviders(<BudgetListPage />);
+/** The list page plus the detail route it navigates to. */
+const renderPage = (url = "/budget?year=2026") =>
+  renderWithProviders(
+    <Routes>
+      <Route
+        path="/budget"
+        element={
+          <>
+            <BudgetListPage />
+            <YearProbe />
+          </>
+        }
+      />
+      <Route path="/budget/:id" element={<BudgetDetailStub />} />
+    </Routes>,
+    { url },
+  );
 
-    const links = await screen.findAllByRole("link", { name: /^View / });
-    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/budget/new", "/budget/old"]);
-    expect(screen.getByText("2026 Summary")).toBeInTheDocument();
+const monthTiles = async () =>
+  within(await screen.findByRole("list", { name: /by month$/ })).getAllByRole("listitem");
+
+describe("Budget list page (year calendar)", () => {
+  // "Today" is May 15, 2026. Only Date is faked, so user-event timers still run.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 4, 15));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("shows the 12 months; planned ones open their budget, this month is marked", async () => {
+    server.use(listReturns([budget("mar", 2026, 2), budget("may", 2026, 4)]));
+    const { user } = renderPage();
+
+    expect(await monthTiles()).toHaveLength(12);
+    expect(screen.getByRole("link", { name: "Open March 2026 budget" })).toHaveAttribute(
+      "href",
+      "/budget/mar",
+    );
+    const may = screen.getByRole("link", { name: "Open May 2026 budget" });
+    expect(may).toHaveAttribute("aria-current", "date");
+    expect(within(may).getByText("This month")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Plan January 2026" })).toBeInTheDocument();
+
+    await user.click(may);
+    expect(await screen.findByText("Budget may")).toBeInTheDocument();
   });
 
-  it("shows the empty state when there are no budgets", async () => {
+  it("plans an empty month in one click and opens it", async () => {
+    let posted: unknown;
+    server.use(
+      listReturns([]),
+      http.post(api("/budgets"), async ({ request }) => {
+        posted = await request.json();
+        return HttpResponse.json(
+          { success: true, data: { ...budget("new", 2026, 5), incomeItems: [], expenseItems: [] } },
+          { status: 201 },
+        );
+      }),
+    );
+    const { user } = renderPage();
+
+    await user.click(await screen.findByRole("button", { name: "Plan June 2026" }));
+
+    expect(await screen.findByText("Budget new")).toBeInTheDocument();
+    expect(posted).toEqual({ year: 2026, month: 5 });
+  });
+
+  it("offers to copy the month before (December into January) and duplicates it", async () => {
+    let posted: unknown;
+    server.use(
+      listReturns([budget("dec", 2025, 11)]),
+      http.post(api("/budgets/dec/duplicate"), async ({ request }) => {
+        posted = await request.json();
+        return HttpResponse.json({ success: true, data: budget("jan", 2026, 0) }, { status: 201 });
+      }),
+    );
+    const { user } = renderPage();
+
+    await monthTiles();
+    // Only January follows a planned month.
+    expect(screen.getAllByRole("button", { name: /^Copy / })).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "Copy December 2025 into January 2026" }));
+    const dialog = screen.getByRole("dialog", { name: "Duplicate budget" });
+    await user.click(within(dialog).getByRole("button", { name: "Duplicate" }));
+
+    expect(await screen.findByText("Budget jan")).toBeInTheDocument();
+    expect(posted).toEqual({ year: 2026, month: 0 });
+  });
+
+  it("moves between years and keeps the year in the URL", async () => {
+    server.use(listReturns([budget("dec", 2025, 11)]));
+    const { user } = renderPage();
+
+    await user.click(await screen.findByRole("button", { name: "Previous year" }));
+
+    expect(screen.getByRole("heading", { name: "2025" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open December 2025 budget" })).toBeInTheDocument();
+    expect(screen.getByTestId("search")).toHaveTextContent("?year=2025");
+  });
+
+  it("defaults to the current year without ?year", async () => {
     server.use(listReturns([]));
+    renderPage("/budget");
 
-    renderWithProviders(<BudgetListPage />);
-
-    expect(await screen.findByText("No budgets yet")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "2026" })).toBeInTheDocument();
   });
 
-  it("explains a taken period when creating a budget that already exists", async () => {
+  it("explains a taken month when planning one that already exists", async () => {
     server.use(
       listReturns([]),
       http.post(api("/budgets"), () =>
@@ -57,16 +148,13 @@ describe("Budget list page", () => {
         ),
       ),
     );
-    const { user } = renderWithProviders(<BudgetListPage />);
-    await screen.findByText("No budgets yet");
+    const { user } = renderPage();
 
-    await user.click(screen.getAllByRole("button", { name: "Create Budget" })[0]);
-    const dialog = await screen.findByRole("dialog");
-    await user.click(within(dialog).getByRole("button", { name: "Create Budget" }));
+    await user.click(await screen.findByRole("button", { name: "Plan May 2026" }));
 
-    expect(await screen.findByText("Couldn't create budget")).toBeInTheDocument();
-    expect(screen.getByText("There's already a budget for that month.")).toBeInTheDocument();
-    // The modal stays open so the user can pick another month.
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect((await screen.findAllByText("Couldn't create budget"))[0]).toBeInTheDocument();
+    expect(screen.getAllByText("There's already a budget for that month.")[0]).toBeInTheDocument();
+    // Nothing navigated: still on the calendar.
+    expect(screen.getByRole("button", { name: "Plan May 2026" })).toBeEnabled();
   });
 });

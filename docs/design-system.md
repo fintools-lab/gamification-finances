@@ -216,13 +216,15 @@ yourself (toast) and rethrow.
 local date. `InlineText` never commits empty text and `InlineMoney` never
 commits 0 or less.
 
-Ready-made tables built from these (cards on mobile, table from `md`):
+Ready-made tables built from these:
 
 - `BudgetItemsTable` in `src/features/budget/components/` — income and
-  expense items, "+ New" row at the bottom.
+  expense items, "+ New" row at the bottom. Cards on mobile, table from `md`.
 - `TransactionsTable` in `src/features/transactions/components/` — newest
   first, so "+ New" sits at the top; description and the linked plan open in a
-  details panel.
+  details panel. A divided list: 3 lines per row on phones, 2 from `md`, and a
+  table from `xl` (it needs ~900px beside the sidebar). The layout lives in
+  `transactionTable.ts` (`TX_GRID` / `TX_CELL`), shared by every row.
 
 #### `<FieldError>`
 
@@ -277,6 +279,10 @@ import { BentoGrid, BentoItem } from "@/components/ui";
 - Gutter is fixed at **24px** (`gap-gutter`). Don't override per-grid.
 - Spans are constrained to **4 / 6 / 7 / 8 / 12**. `rows={2}` for tall tiles.
 - Collapses to a **single column below `md`** automatically.
+- `from="lg" | "xl"` keeps an item full width until that breakpoint. Use it
+  when a narrow span gets cramped beside the sidebar (tablets: icon rail;
+  `lg`: full sidebar). E.g. the dashboard's budget (8) + accounts (4) row:
+  `<BentoItem span={4} from="xl">`.
 
 ### Layout tokens
 
