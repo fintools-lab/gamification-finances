@@ -16,11 +16,17 @@ export const DEFAULT_FILTERS: TransactionListFilterValues = {
   endDate: "",
 };
 
+/** How many filters narrow the list (shown on the collapsed phone toggle). */
+export const countActiveFilters = (values: TransactionListFilterValues): number =>
+  [
+    values.budgetId !== "",
+    values.type !== "all",
+    values.startDate !== "",
+    values.endDate !== "",
+  ].filter(Boolean).length;
+
 export const hasActiveFilters = (values: TransactionListFilterValues): boolean =>
-  values.budgetId !== "" ||
-  values.type !== "all" ||
-  values.startDate !== "" ||
-  values.endDate !== "";
+  countActiveFilters(values) > 0;
 
 /** Form values → API filters, dropping the "any" values. */
 export const toTransactionFilters = (

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  countActiveFilters,
   DEFAULT_FILTERS,
   hasActiveFilters,
   toTransactionFilters,
@@ -16,5 +17,12 @@ describe("transaction list filters", () => {
     const values = { ...DEFAULT_FILTERS, type: "expense" as const, startDate: "2026-05-01" };
     expect(toTransactionFilters(values)).toEqual({ type: "expense", startDate: "2026-05-01" });
     expect(hasActiveFilters(values)).toBe(true);
+  });
+
+  it("counts the active filters", () => {
+    expect(countActiveFilters(DEFAULT_FILTERS)).toBe(0);
+    expect(countActiveFilters({ ...DEFAULT_FILTERS, budgetId: "b1", endDate: "2026-05-31" })).toBe(
+      2,
+    );
   });
 });

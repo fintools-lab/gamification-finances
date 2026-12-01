@@ -99,13 +99,14 @@ export const TransactionsPanel = ({
       {renderTotals?.(list.data?.totals ?? null, list.isPending)}
 
       <Card>
-        <CardHeader>
+        {/* Rows need the width on phones: lighter side padding below sm. */}
+        <CardHeader className="px-4 sm:px-6">
           <CardTitle>{title}</CardTitle>
           <CardDescription>
             Click any cell to edit it. Use “New” to add a transaction.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-4 sm:px-6">
           {list.isError ? (
             <ErrorPanel
               error={list.error}

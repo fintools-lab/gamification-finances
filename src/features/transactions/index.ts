@@ -16,7 +16,10 @@ export {
   useUpdateTransaction,
 } from "./api/useTransactionMutations";
 
-export { TransactionListFilters } from "./components/TransactionListFilters";
+export {
+  TransactionFiltersCard,
+  type TransactionFiltersCardProps,
+} from "./components/TransactionFiltersCard";
 export { TransactionsPanel, type TransactionsPanelProps } from "./components/TransactionsPanel";
 export { TransactionSummaryStats } from "./components/TransactionSummaryStats";
 export { TransactionTotalsStats } from "./components/TransactionTotalsStats";
