@@ -25,12 +25,16 @@ export interface StatCellProps {
 export const StatCell = ({ icon: Icon, label, value, tone }: StatCellProps) => {
   const toneClass = tone ? TONE_CLASS[tone] : "text-foreground";
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/30 p-3">
-      <div className="flex h-9 w-9 items-center justify-center rounded-md bg-background">
+    // Phones stack the icon above the text so the label gets the full tile width.
+    <div className="flex min-w-0 flex-col items-start gap-2 rounded-lg border border-border bg-muted/30 p-3 sm:flex-row sm:items-center sm:gap-3">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-background">
         <Icon className={cn("h-4 w-4", toneClass)} />
       </div>
-      <div className="flex flex-col">
-        <span className="text-xs text-muted-foreground">{label}</span>
+      <div className="flex min-w-0 flex-col">
+        {/* Narrow tiles truncate the label; the full text is the tooltip. */}
+        <span className="truncate text-xs text-muted-foreground" title={label}>
+          {label}
+        </span>
         <span className={cn("text-sm font-semibold", toneClass)}>{value}</span>
       </div>
     </div>

@@ -51,22 +51,25 @@ export const TransactionRow = React.forwardRef<HTMLButtonElement, TransactionRow
             {accountName ? ` · ${accountName}` : ""}
           </p>
         </div>
-        <TxTypePill type={type} label={type === "income" ? "Income" : "Expense"} />
+        {/* Phones: the sign and color already say it; the vendor needs the room. */}
+        <TxTypePill
+          type={type}
+          label={type === "income" ? "Income" : "Expense"}
+          className="hidden sm:inline-flex"
+        />
         <Money
           value={signed}
           tone="auto"
           signed
           size="sm"
           currency={currency}
-          className="w-24 text-right font-semibold"
+          className="shrink-0 text-right font-semibold"
         />
       </>
     );
 
     if (!onClick) {
-      return (
-        <div className={cn("flex items-center gap-3 py-2 px-2", className)}>{content}</div>
-      );
+      return <div className={cn("flex items-center gap-3 py-2 px-2", className)}>{content}</div>;
     }
 
     return (

@@ -17,6 +17,11 @@ export {
 } from "./api/useTransactionMutations";
 
 export { TransactionListFilters } from "./components/TransactionListFilters";
+export {
+  MonthlySummaryStats,
+  type MonthlySummaryStatsProps,
+} from "./components/MonthlySummaryStats";
+export { RecentActivityCard } from "./components/RecentActivityCard";
 export { TransactionsPanel, type TransactionsPanelProps } from "./components/TransactionsPanel";
 export { TransactionSummaryStats } from "./components/TransactionSummaryStats";
 export { TransactionTotalsStats } from "./components/TransactionTotalsStats";
