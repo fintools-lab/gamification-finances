@@ -2,7 +2,7 @@
   "name": "finances-gamification",
   "private": true,
   "packageManager": "yarn@1.22.22",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "repository": {
     "type": "git",

@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0](https://github.com/monzter50/gamification-finances/compare/finances-gamification-v0.3.0...finances-gamification-v0.4.0) (2026-12-01)
+
+
+### Features
+
+* **app:** link the version to its release and add a GitHub repo link ([#32](https://github.com/monzter50/gamification-finances/issues/32)) ([f851ab6](https://github.com/monzter50/gamification-finances/commit/f851ab6d4df73efc54e8deb6c85a8c6afce96985))
+* **app:** responsive dashboard and profile ([#37](https://github.com/monzter50/gamification-finances/issues/37)) ([f851ab6](https://github.com/monzter50/gamification-finances/commit/f851ab6d4df73efc54e8deb6c85a8c6afce96985))
+* **app:** responsive shell with a phone tab bar, tablet icon rail and desktop sidebar ([#35](https://github.com/monzter50/gamification-finances/issues/35)) ([f851ab6](https://github.com/monzter50/gamification-finances/commit/f851ab6d4df73efc54e8deb6c85a8c6afce96985))
+* **budget:** show the budget list as a year calendar of month tiles ([#34](https://github.com/monzter50/gamification-finances/issues/34)) ([f851ab6](https://github.com/monzter50/gamification-finances/commit/f851ab6d4df73efc54e8deb6c85a8c6afce96985))
+* **import:** responsive Excel import review and budget item lists ([#38](https://github.com/monzter50/gamification-finances/issues/38)) ([f851ab6](https://github.com/monzter50/gamification-finances/commit/f851ab6d4df73efc54e8deb6c85a8c6afce96985))
+* **transactions:** make the transactions page responsive ([#36](https://github.com/monzter50/gamification-finances/issues/36)) ([f851ab6](https://github.com/monzter50/gamification-finances/commit/f851ab6d4df73efc54e8deb6c85a8c6afce96985))
+
+
+### Bug Fixes
+
+* **dashboard:** compute the budget card's totals from the budget's items ([#37](https://github.com/monzter50/gamification-finances/issues/37)) ([f851ab6](https://github.com/monzter50/gamification-finances/commit/f851ab6d4df73efc54e8deb6c85a8c6afce96985))
+* **import:** give every review field an accessible name ([#38](https://github.com/monzter50/gamification-finances/issues/38)) ([f851ab6](https://github.com/monzter50/gamification-finances/commit/f851ab6d4df73efc54e8deb6c85a8c6afce96985))
+* **ui:** keep a negative amount's sign on the same line as the amount ([#37](https://github.com/monzter50/gamification-finances/issues/37)) ([f851ab6](https://github.com/monzter50/gamification-finances/commit/f851ab6d4df73efc54e8deb6c85a8c6afce96985))
+
 ## [0.3.0](https://github.com/monzter50/gamification-finances/compare/finances-gamification-v0.2.0...finances-gamification-v0.3.0) (2026-11-02)
 
 
