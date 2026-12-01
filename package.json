@@ -99,7 +99,10 @@
       "eslint --fix",
       "prettier --write"
     ],
-    "*.{json,css,md,html,yml,yaml}": [
+    "*.{json,css,html,yml,yaml}": [
+      "prettier --write"
+    ],
+    "!(AGENTS).md": [
       "prettier --write"
     ]
   }
