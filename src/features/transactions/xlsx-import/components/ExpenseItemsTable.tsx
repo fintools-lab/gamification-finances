@@ -9,18 +9,20 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
 } from "@/components/ui";
+import { ReviewField } from "@/features/transactions/xlsx-import/components/ReviewField";
+import {
+  REVIEW_HEADER,
+  REVIEW_LIST,
+  REVIEW_ROW,
+  reviewCell,
+} from "@/features/transactions/xlsx-import/components/reviewLayout";
 import type {
   ExpenseItemType,
   ReviewExpenseItem,
 } from "@/features/transactions/xlsx-import/model/types";
 import type { ExpenseRowErrors } from "@/features/transactions/xlsx-import/model/validate";
+import { cn } from "@/lib/utils";
 import { EXPENSE_TYPES } from "@/types/budget";
 
 interface ExpenseItemsTableProps {
@@ -33,6 +35,12 @@ interface ExpenseItemsTableProps {
   onDelete: (id: string) => void;
 }
 
+/** Fields side by side from `md`: description | amount | type | 🗑 */
+const FROM = "md";
+const COLS = "md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_9rem_2.5rem]";
+const CELL = reviewCell(FROM);
+
+// TODO(i18n)
 export const ExpenseItemsTable = ({
   rows,
   currency,
@@ -45,57 +53,62 @@ export const ExpenseItemsTable = ({
   }
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Description</TableHead>
-          <TableHead>Amount</TableHead>
-          <TableHead>Type</TableHead>
-          <TableHead className="sr-only">Actions</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
+    <div>
+      <div aria-hidden className={cn(REVIEW_HEADER[FROM], COLS, "gap-x-3")}>
+        <span>Description</span>
+        <span>Amount</span>
+        <span>Type</span>
+        <span />
+      </div>
+      <ul aria-label="Expense items" className={REVIEW_LIST}>
         {rows.map((row) => {
           const e = errors[row._id];
           return (
-            <TableRow key={row._id}>
-              <TableCell className="align-top">
-                <Input
-                  value={row.description}
-                  aria-invalid={e?.description ? "true" : "false"}
-                  onChange={(ev) => onEdit(row._id, { description: ev.target.value })}
-                />
-                {e?.description ? (
-                  <p className="mt-1 text-xs text-danger">{e.description}</p>
-                ) : null}
-              </TableCell>
-              <TableCell className="align-top">
-                <MoneyInput
-                  value={row.amount ?? null}
-                  currency={currency}
-                  aria-invalid={e?.amount ? "true" : "false"}
-                  onChange={(v) => onEdit(row._id, { amount: v ?? 0 })}
-                />
-                {e?.amount ? <p className="mt-1 text-xs text-danger">{e.amount}</p> : null}
-              </TableCell>
-              <TableCell className="align-top">
-                <Select
-                  value={row.type}
-                  onValueChange={(v) => onEdit(row._id, { type: v as ExpenseItemType })}
-                >
-                  <SelectTrigger className="w-36">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {EXPENSE_TYPES.map((t) => (
-                      <SelectItem key={t} value={t}>
-                        {t}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </TableCell>
-              <TableCell className="align-top">
+            <li key={row._id} className={cn(REVIEW_ROW, COLS)}>
+              <ReviewField
+                label="Description"
+                from={FROM}
+                error={e?.description}
+                className={CELL.name}
+              >
+                {(a11y) => (
+                  <Input
+                    {...a11y}
+                    value={row.description}
+                    onChange={(ev) => onEdit(row._id, { description: ev.target.value })}
+                  />
+                )}
+              </ReviewField>
+              <ReviewField label="Amount" from={FROM} error={e?.amount} className={CELL.left2}>
+                {(a11y) => (
+                  <MoneyInput
+                    {...a11y}
+                    value={row.amount ?? null}
+                    currency={currency}
+                    onChange={(v) => onEdit(row._id, { amount: v ?? 0 })}
+                  />
+                )}
+              </ReviewField>
+              <ReviewField label="Type" from={FROM} className={CELL.right2}>
+                {(a11y) => (
+                  <Select
+                    value={row.type}
+                    onValueChange={(v) => onEdit(row._id, { type: v as ExpenseItemType })}
+                  >
+                    <SelectTrigger {...a11y}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {EXPENSE_TYPES.map((t) => (
+                        <SelectItem key={t} value={t}>
+                          {t}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </ReviewField>
+              <div className={CELL.remove}>
                 <Button
                   variant="ghost"
                   size="icon"
@@ -104,11 +117,11 @@ export const ExpenseItemsTable = ({
                 >
                   <Trash2 className="text-danger" />
                 </Button>
-              </TableCell>
-            </TableRow>
+              </div>
+            </li>
           );
         })}
-      </TableBody>
-    </Table>
+      </ul>
+    </div>
   );
 };

@@ -1,10 +1,19 @@
-import { EmptyState, Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui";
+import { EmptyState } from "@/components/ui";
+import {
+  REVIEW_HEADER,
+  REVIEW_LIST,
+} from "@/features/transactions/xlsx-import/components/reviewLayout";
 import { ReviewRow } from "@/features/transactions/xlsx-import/components/ReviewRow";
+import {
+  TX_REVIEW_COLS,
+  TX_REVIEW_FROM,
+} from "@/features/transactions/xlsx-import/components/reviewTransactionsLayout";
 import type {
   ParsedTransaction,
   ReviewTransaction,
   TxRowErrors,
 } from "@/features/transactions/xlsx-import/model/types";
+import { cn } from "@/lib/utils";
 
 interface ReviewTableProps {
   rows: ReviewTransaction[];
@@ -16,6 +25,7 @@ interface ReviewTableProps {
   onDeleteRow: (id: string) => void;
 }
 
+// TODO(i18n)
 export const ReviewTable = ({
   rows,
   currency,
@@ -33,19 +43,17 @@ export const ReviewTable = ({
   }
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Date</TableHead>
-          <TableHead>Vendor</TableHead>
-          <TableHead>Amount</TableHead>
-          <TableHead>Type</TableHead>
-          <TableHead>Description</TableHead>
-          <TableHead>Source</TableHead>
-          <TableHead className="sr-only">Actions</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
+    <div>
+      <div aria-hidden className={cn(REVIEW_HEADER[TX_REVIEW_FROM], TX_REVIEW_COLS, "gap-x-3")}>
+        <span>Date</span>
+        <span>Vendor</span>
+        <span>Amount</span>
+        <span>Type</span>
+        <span>Description</span>
+        <span>Source</span>
+        <span />
+      </div>
+      <ul aria-label="Transactions to import" className={REVIEW_LIST}>
         {rows.map((row) => (
           <ReviewRow
             key={row._id}
@@ -56,7 +64,7 @@ export const ReviewTable = ({
             onDelete={onDeleteRow}
           />
         ))}
-      </TableBody>
-    </Table>
+      </ul>
+    </div>
   );
 };
