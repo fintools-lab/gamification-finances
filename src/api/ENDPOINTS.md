@@ -2,7 +2,7 @@
 
 # API endpoints
 
-Gamification Finances API — OpenAPI 1.0.0 · 23 operations.
+Gamification Finances API — OpenAPI 1.0.0 · 27 operations.
 
 Import functions from `@/api/generated/<tag>/<tag>` **only inside**
 `src/features/*/api/`. Not listed here = not in the contract: add it to the
@@ -51,6 +51,15 @@ backend spec, then `yarn api:sync`.
 | PATCH | `/api/budgets/{id}/income` | `patchApiBudgetsIdIncome` | Replace all income items for this budget | UpdateIncomeItemsRequest | 200 BudgetMutationResponse |
 | PUT | `/api/budgets/{id}/income/{incomeId}` | `putApiBudgetsIdIncomeIncomeId` | Update a single income item | AddIncomeItemRequest | 200 IncomeItemMutationResponse |
 | DELETE | `/api/budgets/{id}/income/{incomeId}` | `deleteApiBudgetsIdIncomeIncomeId` | Delete a single income item |  | 200 ItemRemovalResponse |
+
+## Planned Events
+
+| Method | Path | Function | Summary | Body | Success |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/planned-events` | `getApiPlannedEvents` | List planned events |  | 200 object |
+| POST | `/api/planned-events` | `postApiPlannedEvents` | Create a planned event | CreatePlannedEventRequest | 201 object |
+| PUT | `/api/planned-events/{id}` | `putApiPlannedEventsId` | Update a planned event | UpdatePlannedEventRequest | 200 object |
+| DELETE | `/api/planned-events/{id}` | `deleteApiPlannedEventsId` | Delete a planned event |  | 200 |
 
 ## Transactions
 

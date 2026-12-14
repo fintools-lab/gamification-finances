@@ -17,6 +17,10 @@ export const queryKeys = {
       ["budgets", "detail", id, "expense", params] as const,
     balance: (id: string) => ["budgets", "detail", id, "balance"] as const,
   },
+  plannedEvents: {
+    all: ["plannedEvents"] as const,
+    list: () => ["plannedEvents", "list"] as const,
+  },
   accounts: {
     all: ["accounts"] as const,
     list: () => ["accounts", "list"] as const,

@@ -3,6 +3,7 @@ import { http, HttpResponse } from "msw";
 import { Route, Routes, useLocation, useParams } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { PlannedEvent } from "@/api/generated/models";
 import BudgetListPage from "@/pages/budget";
 import { renderWithProviders } from "@/test/render";
 import { api, server } from "@/test/server";
@@ -23,6 +24,22 @@ const budget = (id: string, year: number, month: number): Budget => ({
 
 const listReturns = (budgets: Budget[]) =>
   http.get(api("/budgets"), () => HttpResponse.json({ success: true, data: budgets }));
+
+const plannedEvent = (overrides: Partial<PlannedEvent> = {}): PlannedEvent => ({
+  id: "ev1",
+  title: "Aguinaldo",
+  type: "income",
+  amount: 15000,
+  date: "2026-12-20",
+  repeat: "none",
+  note: null,
+  createdAt: "",
+  updatedAt: "",
+  ...overrides,
+});
+
+const eventsReturn = (events: PlannedEvent[]) =>
+  http.get(api("/planned-events"), () => HttpResponse.json({ success: true, data: events }));
 
 const BudgetDetailStub = () => <p>Budget {useParams().id}</p>;
 const YearProbe = () => <p data-testid="search">{useLocation().search}</p>;
@@ -53,6 +70,7 @@ describe("Budget list page (year calendar)", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 4, 15));
+    server.use(eventsReturn([])); // tests that need events override this
   });
   afterEach(() => vi.useRealTimers());
 
@@ -156,5 +174,120 @@ describe("Budget list page (year calendar)", () => {
     expect(screen.getAllByText("There's already a budget for that month.")[0]).toBeInTheDocument();
     // Nothing navigated: still on the calendar.
     expect(screen.getByRole("button", { name: "Plan May 2026" })).toBeEnabled();
+  });
+
+  it("lists the year's expected events, repeating yearly ones, and counts them in the month", async () => {
+    server.use(
+      listReturns([budget("mar", 2026, 2)]),
+      eventsReturn([
+        plannedEvent(),
+        plannedEvent({
+          id: "bday",
+          title: "Mom's birthday",
+          type: "expense",
+          amount: 1500,
+          date: "2024-03-03",
+          repeat: "yearly",
+        }),
+      ]),
+    );
+    renderPage();
+
+    const timeline = await screen.findByRole("list", { name: "Expected in 2026" });
+    expect(
+      within(timeline).getByRole("button", { name: /Edit Mom's birthday, Mar 3/ }),
+    ).toBeInTheDocument();
+    expect(
+      within(timeline).getByRole("button", { name: /Edit Aguinaldo, Dec 20/ }),
+    ).toBeInTheDocument();
+
+    // March's plan (30,000 in, 9,000 out) now includes the 1,500 birthday.
+    const march = screen.getByRole("link", { name: "Open March 2026 budget" });
+    expect(within(march).getByText("Incl. 1 expected event")).toBeInTheDocument();
+    expect(within(march).getByLabelText("MX$10,500.00")).toBeInTheDocument();
+
+    // December has no budget yet: the tile previews what's coming.
+    const december = within(await monthTiles().then((t) => t[11])).getByRole("list", {
+      name: "Expected this month",
+    });
+    expect(within(december).getByText("Aguinaldo")).toBeInTheDocument();
+  });
+
+  it("adds an expected event from the timeline", async () => {
+    let posted: unknown;
+    let events: PlannedEvent[] = [];
+    server.use(
+      listReturns([]),
+      http.get(api("/planned-events"), () => HttpResponse.json({ success: true, data: events })),
+      http.post(api("/planned-events"), async ({ request }) => {
+        posted = await request.json();
+        events = [
+          plannedEvent({
+            id: "new",
+            title: "Mom's birthday",
+            type: "expense",
+            amount: 1500,
+            date: "2026-03-03",
+            repeat: "yearly",
+          }),
+        ];
+        return HttpResponse.json({ success: true, data: events[0] }, { status: 201 });
+      }),
+    );
+    const { user } = renderPage();
+
+    await user.click((await screen.findAllByRole("button", { name: "Add event" }))[0]);
+    const dialog = screen.getByRole("dialog", { name: "Add expected event" });
+    await user.type(within(dialog).getByLabelText("What"), "Mom's birthday");
+    await user.type(within(dialog).getByLabelText("Amount"), "1500");
+    const date = within(dialog).getByLabelText("Date");
+    await user.clear(date);
+    await user.type(date, "2026-03-03");
+    await user.click(within(dialog).getByLabelText(/Repeats every year/));
+    await user.click(within(dialog).getByRole("button", { name: "Add event" }));
+
+    expect(
+      await screen.findByRole("button", { name: /Edit Mom's birthday, Mar 3/ }),
+    ).toBeInTheDocument();
+    expect(posted).toEqual({
+      title: "Mom's birthday",
+      type: "expense",
+      amount: 1500,
+      date: "2026-03-03",
+      repeat: "yearly",
+      note: null,
+    });
+  });
+
+  it("asks before deleting a yearly event, then removes every year of it", async () => {
+    let deleted = "";
+    let events = [
+      plannedEvent({
+        id: "bday",
+        title: "Mom's birthday",
+        type: "expense",
+        date: "2024-03-03",
+        repeat: "yearly",
+      }),
+    ];
+    server.use(
+      listReturns([]),
+      http.get(api("/planned-events"), () => HttpResponse.json({ success: true, data: events })),
+      http.delete(api("/planned-events/:id"), ({ params }) => {
+        deleted = String(params.id);
+        events = [];
+        return HttpResponse.json({ success: true, message: "Planned event deleted successfully" });
+      }),
+    );
+    const { user } = renderPage();
+
+    await user.click(await screen.findByRole("button", { name: /Edit Mom's birthday/ }));
+    const dialog = screen.getByRole("dialog", { name: "Edit expected event" });
+    await user.click(within(dialog).getByRole("button", { name: "Delete" }));
+    expect(deleted).toBe(""); // first click only asks
+    await user.click(within(dialog).getByRole("button", { name: "Delete every year" }));
+
+    expect(await screen.findByText("Nothing expected in 2026")).toBeInTheDocument();
+    expect(deleted).toBe("bday");
   });
 });
