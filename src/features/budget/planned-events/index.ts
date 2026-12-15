@@ -5,6 +5,7 @@ export {
   useDeletePlannedEvent,
   useUpdatePlannedEvent,
 } from "./api/usePlannedEventMutations";
+export { MonthEventsCard, type MonthEventsCardProps } from "./components/MonthEventsCard";
 export { PlannedEventsTimeline } from "./components/PlannedEventsTimeline";
 export {
   eventTotals,

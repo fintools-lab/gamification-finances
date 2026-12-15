@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { BentoGrid, BentoItem, Button, PageHeader } from "@/components/ui";
 import { TopAccountsCard, TotalBalanceStat } from "@/features/accounts";
 import { useSessionUser } from "@/features/auth";
-import { MonthBudgetCard } from "@/features/budget";
+import { MonthBudgetCard, MonthEventsCard } from "@/features/budget";
 import { useProfile } from "@/features/profile";
 import {
   MonthlySummaryStats,
@@ -58,7 +58,14 @@ const DashboardPage = () => {
         </BentoItem>
       </BentoGrid>
 
-      <RecentActivityCard />
+      <BentoGrid>
+        <BentoItem span={8} from="xl">
+          <RecentActivityCard />
+        </BentoItem>
+        <BentoItem span={4} from="xl">
+          <MonthEventsCard year={year} month={month} />
+        </BentoItem>
+      </BentoGrid>
     </div>
   );
 };
