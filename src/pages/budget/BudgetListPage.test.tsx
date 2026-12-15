@@ -240,9 +240,14 @@ describe("Budget list page (year calendar)", () => {
     const dialog = screen.getByRole("dialog", { name: "Add expected event" });
     await user.type(within(dialog).getByLabelText("What"), "Mom's birthday");
     await user.type(within(dialog).getByLabelText("Amount"), "1500");
-    const date = within(dialog).getByLabelText("Date");
-    await user.clear(date);
-    await user.type(date, "2026-03-03");
+    // The calendar opens on today (May 15); go back two months to pick Mar 3.
+    await user.click(within(dialog).getByRole("button", { name: "Date" }));
+    await user.click(screen.getByRole("button", { name: /previous month/i }));
+    await user.click(screen.getByRole("button", { name: /previous month/i }));
+    await user.click(screen.getByRole("button", { name: /March 3rd, 2026/ }));
+    expect(within(dialog).getByRole("button", { name: "Date" })).toHaveAccessibleDescription(
+      "Mar 3, 2026",
+    );
     await user.click(within(dialog).getByLabelText(/Repeats every year/));
     await user.click(within(dialog).getByRole("button", { name: "Add event" }));
 

@@ -11,9 +11,9 @@ import {
   TransactionSummaryStats,
   findBudgetIdForDay,
   hasActiveFilters,
-  toIsoDay,
   toTransactionFilters,
 } from "@/features/transactions";
+import { today } from "@/lib/dates";
 import type { Budget } from "@/types/budget";
 
 const PAGE_SIZE = 10;
@@ -53,7 +53,7 @@ const TransactionsPage = () => {
         filters={toTransactionFilters(filters)}
         pageSize={PAGE_SIZE}
         budgets={budgets}
-        defaultDate={toIsoDay(new Date())}
+        defaultDate={today()}
         resolveBudgetId={(day) => findBudgetIdForDay(budgets, day)}
         hasActiveFilters={hasActiveFilters(filters)}
         onClearFilters={handleReset}

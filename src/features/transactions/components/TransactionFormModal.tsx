@@ -3,6 +3,7 @@ import { Controller, useForm } from "react-hook-form";
 
 import {
   Button,
+  DatePicker,
   Input,
   Label,
   MoneyInput,
@@ -13,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui";
 import { Modal } from "@/components/ui/Modal";
+import { dayOf, today } from "@/lib/dates";
 import type { Account, CreateTransactionDto, Transaction, TransactionType } from "@/types/api";
 import type { Budget, ExpenseItem, IncomeItem } from "@/types/budget";
 
@@ -49,7 +51,7 @@ const TRANSACTION_TYPES: { value: TransactionType; label: string }[] = [
 const EMPTY_DEFAULTS: TransactionFormValues = {
   budgetId: "",
   accountId: "",
-  date: new Date().toISOString().split("T")[0],
+  date: "", // set to today() when the form opens (local day, not UTC)
   type: "expense",
   vendor: "",
   amount: null,
@@ -83,7 +85,7 @@ export function TransactionFormModal({
     control,
     formState: { errors },
   } = useForm<TransactionFormValues>({
-    defaultValues: EMPTY_DEFAULTS,
+    defaultValues: { ...EMPTY_DEFAULTS, date: today() },
   });
 
   const selectedType = watch("type");
@@ -102,7 +104,7 @@ export function TransactionFormModal({
       reset({
         budgetId: editingTransaction.budgetId ?? "",
         accountId: editingTransaction.accountId,
-        date: new Date(editingTransaction.date).toISOString().split("T")[0],
+        date: dayOf(editingTransaction.date),
         type: editingTransaction.type,
         vendor: editingTransaction.vendor,
         amount: editingTransaction.amount,
@@ -111,7 +113,7 @@ export function TransactionFormModal({
         expenseItemId: editingTransaction.expenseItemId ?? "",
       });
     } else {
-      reset(EMPTY_DEFAULTS);
+      reset({ ...EMPTY_DEFAULTS, date: today() });
     }
   }, [open, editingTransaction, reset]);
 
@@ -297,7 +299,14 @@ export function TransactionFormModal({
         {/* Date */}
         <div className="flex flex-col space-y-1.5">
           <Label htmlFor="date">Date</Label>
-          <Input id="date" type="date" {...register("date", { required: "Date is required" })} />
+          <Controller
+            control={control}
+            name="date"
+            rules={{ required: "Date is required" }}
+            render={({ field }) => (
+              <DatePicker id="date" value={field.value} onChange={field.onChange} />
+            )}
+          />
           {errors.date && <p className="text-sm text-destructive">{errors.date.message}</p>}
         </div>
 

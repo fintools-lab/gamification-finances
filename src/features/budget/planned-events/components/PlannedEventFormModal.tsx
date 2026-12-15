@@ -5,6 +5,7 @@ import { Controller, useForm } from "react-hook-form";
 import type { PlannedEvent } from "@/api/generated/models";
 import {
   Button,
+  DatePicker,
   FieldError,
   Input,
   Label,
@@ -129,12 +130,19 @@ export const PlannedEventFormModal = ({ event, year, onClose }: PlannedEventForm
 
         <div className="space-y-1.5">
           <Label htmlFor="event-date">Date</Label>
-          <Input
-            id="event-date"
-            type="date"
-            aria-invalid={errors.date ? true : undefined}
-            aria-describedby={errors.date ? "event-date-error" : undefined}
-            {...register("date", { required: "Pick a date" })}
+          <Controller
+            control={control}
+            name="date"
+            rules={{ required: "Pick a date" }}
+            render={({ field }) => (
+              <DatePicker
+                id="event-date"
+                value={field.value}
+                onChange={field.onChange}
+                aria-invalid={errors.date ? true : undefined}
+                aria-describedby={errors.date ? "event-date-error" : undefined}
+              />
+            )}
           />
           <FieldError id="event-date-error" message={errors.date?.message} />
         </div>

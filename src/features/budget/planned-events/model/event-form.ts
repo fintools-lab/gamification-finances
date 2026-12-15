@@ -1,4 +1,5 @@
 import type { CreatePlannedEventRequest, PlannedEvent } from "@/api/generated/models";
+import { firstDayOfMonth, toDay } from "@/lib/dates";
 
 export interface PlannedEventFormValues {
   title: string;
@@ -10,13 +11,9 @@ export interface PlannedEventFormValues {
   note: string;
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
 /** Today if it's in `year`, else Jan 1 of `year` — new events land in the year on screen. */
 export const defaultEventDay = (year: number, today: Date = new Date()) =>
-  today.getFullYear() === year
-    ? `${year}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`
-    : `${year}-01-01`;
+  today.getFullYear() === year ? toDay(today) : firstDayOfMonth(year, 0);
 
 export const toFormValues = (event: PlannedEvent | null, year: number): PlannedEventFormValues =>
   event

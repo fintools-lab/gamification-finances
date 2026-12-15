@@ -4,7 +4,6 @@ import type { PlannedEvent } from "@/api/generated/models";
 import {
   eventTotals,
   occurrencesInYear,
-  shortDay,
   signedAmount,
 } from "@/features/budget/planned-events/model/occurrences";
 
@@ -67,10 +66,5 @@ describe("totals and formatting", () => {
   it("signs expenses negative", () => {
     expect(signedAmount(event({ type: "expense", amount: 40 }))).toBe(-40);
     expect(signedAmount(event({ amount: 40 }))).toBe(40);
-  });
-
-  it("formats a calendar day without shifting it by timezone", () => {
-    expect(shortDay("2026-03-03", "en-US")).toBe("Mar 3");
-    expect(shortDay("2026-01-01", "en-US")).toBe("Jan 1");
   });
 });

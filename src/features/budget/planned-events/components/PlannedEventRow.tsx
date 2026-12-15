@@ -4,9 +4,9 @@ import { Money } from "@/components/ui";
 import { BUDGET_CURRENCY } from "@/features/budget/model/period";
 import {
   type EventOccurrence,
-  shortDay,
   signedAmount,
 } from "@/features/budget/planned-events/model/occurrences";
+import { formatShortDay } from "@/lib/dates";
 
 export interface PlannedEventRowProps {
   occurrence: EventOccurrence;
@@ -19,11 +19,11 @@ export const PlannedEventRow = ({ occurrence: { event, day }, onEdit }: PlannedE
   <button
     type="button"
     onClick={onEdit}
-    aria-label={`Edit ${event.title}, ${shortDay(day)}`}
+    aria-label={`Edit ${event.title}, ${formatShortDay(day)}`}
     className="flex min-h-12 w-full items-center gap-3 rounded-md px-2 py-2 text-left transition-colors duration-fast ease-standard hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
   >
     <span className="w-14 shrink-0 text-xs font-medium tabular-nums text-muted-foreground">
-      {shortDay(day)}
+      {formatShortDay(day)}
     </span>
     <span className="min-w-0 flex-1">
       <span className="flex items-start gap-1.5 text-sm font-medium text-foreground">

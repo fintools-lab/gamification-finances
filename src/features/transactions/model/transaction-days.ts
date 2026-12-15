@@ -1,8 +1,5 @@
+import { firstDayOfMonth, toDay } from "@/lib/dates";
 import type { Budget } from "@/types/budget";
-
-/** Local calendar day as `yyyy-mm-dd` (not UTC, so late-evening entries keep their day). */
-export const toIsoDay = (date: Date): string =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 /** The budget that covers a `yyyy-mm-dd` day (budgets are monthly; `month` is 0-based). */
 export const findBudgetIdForDay = (
@@ -17,6 +14,6 @@ export const findBudgetIdForDay = (
 export const defaultDayForBudget = (budget: Pick<Budget, "year" | "month">): string => {
   const today = new Date();
   return today.getFullYear() === budget.year && today.getMonth() === budget.month
-    ? toIsoDay(today)
-    : `${budget.year}-${String(budget.month + 1).padStart(2, "0")}-01`;
+    ? toDay(today)
+    : firstDayOfMonth(budget.year, budget.month);
 };

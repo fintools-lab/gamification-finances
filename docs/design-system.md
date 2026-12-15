@@ -64,7 +64,7 @@ import { Button, Card, Money, Stat, EmptyState, PageHeader } from "@/components/
 ### Primitives (shadcn-based, don't touch unless extending)
 
 `Button`, `Input`, `Label`, `Select`, `Card`, `Badge`, `Avatar`, `Progress`,
-`Skeleton`, `Table`, `Toast`.
+`Skeleton`, `Table`, `Toast`, `Popover`, `Calendar` (react-day-picker).
 
 ### Enforcement
 
@@ -225,6 +225,46 @@ Ready-made tables built from these:
   details panel. A divided list: 3 lines per row on phones, 2 from `md`, and a
   table from `xl` (it needs ~900px beside the sidebar). The layout lives in
   `transactionTable.ts` (`TX_GRID` / `TX_CELL`), shared by every row.
+
+#### `<DatePicker>` & `<Calendar>`
+
+The date field for forms and filters. A field-styled button shows the day
+("Mar 3, 2026"); it opens a `<Calendar>` in a popover on that day's month.
+Arrow keys move between days, PageUp/PageDown between months, Enter picks,
+Escape closes only the popover. The value is a `yyyy-mm-dd` **local** day.
+Pair it with `<Label htmlFor>`: screen readers hear the label, then the day.
+
+```tsx
+<Controller
+  control={control}
+  name="date"
+  rules={{ required: "Pick a date" }}
+  render={({ field }) => (
+    <DatePicker id="event-date" value={field.value} onChange={field.onChange} />
+  )}
+/>
+<DatePicker id="filter-start" value={from} onChange={setFrom} placeholder="Any day" clearable />
+```
+
+Dense table rows that are edited from the keyboard (`InlineDate`, the
+transactions draft row, the import review) keep the native date input.
+`<Calendar>` is the bare month grid, for a calendar that is always shown.
+
+#### Dates — `@/lib/dates`
+
+Never use `new Date("2026-03-03")`, `toISOString().split("T")[0]` or
+`toLocaleDateString` on API days: they read or write UTC, so in Mexico a day
+moves back by one. Use the helpers, built on `date-fns`:
+
+| Need                          | Use                                     |
+| ----------------------------- | --------------------------------------- |
+| `yyyy-mm-dd` → `Date` (local) | `parseDay(day)` (null if not a day)     |
+| `Date` → `yyyy-mm-dd`         | `toDay(date)`                           |
+| Today / first day of a month  | `today()`, `firstDayOfMonth(y, m)`      |
+| Day part of an API timestamp  | `dayOf(value)`                          |
+| "Mar 3, 2026" / "Mar 3"       | `formatDay(day)`, `formatShortDay(day)` |
+
+Date math (`addYears`, `isSameMonth` …) comes from `date-fns` directly.
 
 #### `<FieldError>`
 

@@ -1,4 +1,7 @@
+import { addYears } from "date-fns";
+
 import type { PlannedEvent } from "@/api/generated/models";
+import { parseDay, toDay } from "@/lib/dates";
 
 /** One appearance of a planned event in a given year. */
 export interface EventOccurrence {
@@ -9,9 +12,6 @@ export interface EventOccurrence {
   month: number;
 }
 
-const isLeapYear = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
-const pad = (n: number) => String(n).padStart(2, "0");
-
 /**
  * Where each event falls in `year`, earliest first.
  * - `none`: only in its own year.
@@ -21,11 +21,14 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export const occurrencesInYear = (events: PlannedEvent[], year: number): EventOccurrence[] =>
   events
     .flatMap((event): EventOccurrence[] => {
-      const [startYear, month, day] = event.date.split("-").map(Number);
+      const start = parseDay(event.date);
+      if (!start) return [];
+      const startYear = start.getFullYear();
       const recurs = event.repeat === "yearly" && year > startYear;
       if (year !== startYear && !recurs) return [];
-      const shownDay = month === 2 && day === 29 && !isLeapYear(year) ? 28 : day;
-      return [{ event, day: `${year}-${pad(month)}-${pad(shownDay)}`, month: month - 1 }];
+      // addYears keeps the month and clamps Feb 29 to Feb 28.
+      const shown = addYears(start, year - startYear);
+      return [{ event, day: toDay(shown), month: shown.getMonth() }];
     })
     .sort((a, b) => a.day.localeCompare(b.day) || a.event.title.localeCompare(b.event.title));
 
@@ -47,13 +50,3 @@ export const eventTotals = (occurrences: EventOccurrence[]): EventTotals =>
 /** Signed amount: income positive, expense negative. */
 export const signedAmount = (event: PlannedEvent) =>
   event.type === "income" ? event.amount : -event.amount;
-
-/** "Mar 3" for a `yyyy-mm-dd` day, read as a calendar day (no timezone shift). */
-export const shortDay = (day: string, locale?: string) => {
-  const [y, m, d] = day.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale, {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-};

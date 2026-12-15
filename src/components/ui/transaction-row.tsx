@@ -2,6 +2,7 @@ import * as React from "react";
 
 import { Money } from "@/components/ui/money";
 import { TxTypePill } from "@/components/ui/tx-type-pill";
+import { formatShortDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 /**
@@ -34,9 +35,6 @@ export interface TransactionRowProps {
   className?: string;
 }
 
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-
 export const TransactionRow = React.forwardRef<HTMLButtonElement, TransactionRowProps>(
   ({ vendor, date, amount, type, accountName, currency, onClick, className }, ref) => {
     // Display sign reflects flow direction: income +, expense −.
@@ -47,7 +45,7 @@ export const TransactionRow = React.forwardRef<HTMLButtonElement, TransactionRow
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium truncate text-foreground">{vendor}</p>
           <p className="text-xs text-muted-foreground truncate">
-            {formatDate(date)}
+            {formatShortDay(date)}
             {accountName ? ` · ${accountName}` : ""}
           </p>
         </div>
