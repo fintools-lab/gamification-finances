@@ -1,4 +1,5 @@
 import {
+  CalendarDays,
   LayoutDashboard,
   ListChecks,
   type LucideIcon,
@@ -23,6 +24,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/", label: "Dashboard", shortLabel: "Home", icon: LayoutDashboard, end: true },
   { to: "/transactions", label: "Transactions", shortLabel: "Activity", icon: ListChecks },
   { to: "/budget", label: "Budget", icon: PiggyBank },
+  { to: "/calendar", label: "Calendar", icon: CalendarDays },
   { to: "/accounts", label: "Accounts", icon: Wallet },
   { to: "/profile", label: "Profile", icon: User },
 ];

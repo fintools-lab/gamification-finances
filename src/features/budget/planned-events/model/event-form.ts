@@ -15,7 +15,12 @@ export interface PlannedEventFormValues {
 export const defaultEventDay = (year: number, today: Date = new Date()) =>
   today.getFullYear() === year ? toDay(today) : firstDayOfMonth(year, 0);
 
-export const toFormValues = (event: PlannedEvent | null, year: number): PlannedEventFormValues =>
+/** `defaultDate` (`yyyy-mm-dd`) overrides where a new event lands. */
+export const toFormValues = (
+  event: PlannedEvent | null,
+  year: number,
+  defaultDate?: string,
+): PlannedEventFormValues =>
   event
     ? {
         title: event.title,
@@ -29,7 +34,7 @@ export const toFormValues = (event: PlannedEvent | null, year: number): PlannedE
         title: "",
         type: "expense",
         amount: null,
-        date: defaultEventDay(year),
+        date: defaultDate ?? defaultEventDay(year),
         yearly: false,
         note: "",
       };
