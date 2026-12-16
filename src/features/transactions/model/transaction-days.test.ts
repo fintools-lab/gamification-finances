@@ -3,15 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   defaultDayForBudget,
   findBudgetIdForDay,
-  toIsoDay,
 } from "@/features/transactions/model/transaction-days";
 
 describe("transaction days", () => {
   afterEach(() => vi.useRealTimers());
-
-  it("formats the local calendar day, zero-padded", () => {
-    expect(toIsoDay(new Date(2026, 0, 5, 23, 30))).toBe("2026-01-05");
-  });
 
   it("finds the budget whose month covers a day (0-based months)", () => {
     const budgets = [

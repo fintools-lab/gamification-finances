@@ -10,6 +10,9 @@ import { EmptyMonthTile } from "@/features/budget/components/EmptyMonthTile";
 import { useBudgetYear } from "@/features/budget/hooks/useBudgetYear";
 import { buildYearMonths, yearTotals } from "@/features/budget/model/budget-calendar";
 import { BUDGET_CURRENCY } from "@/features/budget/model/period";
+import { usePlannedEvents } from "@/features/budget/planned-events/api/plannedEventQueries";
+import { PlannedEventsTimeline } from "@/features/budget/planned-events/components/PlannedEventsTimeline";
+import { occurrencesInYear } from "@/features/budget/planned-events/model/occurrences";
 import type { Budget } from "@/types/budget";
 
 export interface BudgetYearCalendarProps {
@@ -27,8 +30,11 @@ export const BudgetYearCalendar = ({ budgets }: BudgetYearCalendarProps) => {
   const create = useCreateBudget();
   const [copySource, setCopySource] = useState<Budget | null>(null);
 
-  const months = buildYearMonths(budgets, year);
-  const totals = yearTotals(budgets, year);
+  // Expected events (bonuses, birthdays) count in the plan; until they load, months show the plan alone.
+  const { data: events = [] } = usePlannedEvents();
+  const occurrences = occurrencesInYear(events, year);
+  const months = buildYearMonths(budgets, year, new Date(), occurrences);
+  const totals = yearTotals(budgets, year, occurrences);
   const openBudget = (created: Budget) => navigate(`/budget/${created.id}`);
 
   // Failures (e.g. 409, month already taken) are toasted by the MutationCache.
@@ -87,13 +93,18 @@ export const BudgetYearCalendar = ({ budgets }: BudgetYearCalendarProps) => {
         {months.map((slot) => (
           <li key={slot.month}>
             {slot.budget ? (
-              <BudgetMonthTile budget={slot.budget} isCurrent={slot.isCurrent} />
+              <BudgetMonthTile
+                budget={slot.budget}
+                events={slot.events}
+                isCurrent={slot.isCurrent}
+              />
             ) : (
               <EmptyMonthTile
                 year={year}
                 month={slot.month}
                 isCurrent={slot.isCurrent}
                 previousBudget={slot.previousBudget}
+                events={slot.events}
                 isCreating={create.isPending && create.variables?.month === slot.month}
                 disabled={create.isPending}
                 onPlan={() => handlePlan(slot.month)}
@@ -103,6 +114,8 @@ export const BudgetYearCalendar = ({ budgets }: BudgetYearCalendarProps) => {
           </li>
         ))}
       </ol>
+
+      <PlannedEventsTimeline year={year} />
 
       {copySource && (
         <DuplicateBudgetModal

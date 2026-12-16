@@ -4,6 +4,8 @@ import { Button } from "@/components/ui";
 import { MONTH_TILE } from "@/features/budget/components/BudgetMonthTile";
 import { MonthHeading } from "@/features/budget/components/MonthHeading";
 import { periodLabel } from "@/features/budget/model/period";
+import { MonthEventsPreview } from "@/features/budget/planned-events/components/MonthEventsPreview";
+import type { EventOccurrence } from "@/features/budget/planned-events/model/occurrences";
 import { cn } from "@/lib/utils";
 import { MONTHS, type Budget } from "@/types/budget";
 
@@ -13,6 +15,8 @@ export interface EmptyMonthTileProps {
   isCurrent: boolean;
   /** The month before, when it has a budget — offers "Copy". */
   previousBudget: Budget | null;
+  /** Expected events this month (shown so you plan around them). */
+  events?: EventOccurrence[];
   /** True while THIS month's budget is being created. */
   isCreating: boolean;
   /** Disables the actions while any month is being created. */
@@ -29,6 +33,7 @@ export const EmptyMonthTile = ({
   month,
   isCurrent,
   previousBudget,
+  events = [],
   isCreating,
   disabled,
   onPlan,
@@ -43,6 +48,7 @@ export const EmptyMonthTile = ({
     >
       <MonthHeading name={name} isCurrent={isCurrent} />
       <p className="text-xs text-muted-foreground">Not planned yet</p>
+      <MonthEventsPreview events={events} />
       <div className="mt-auto flex gap-2 sm:flex-col">
         <Button
           size="sm"

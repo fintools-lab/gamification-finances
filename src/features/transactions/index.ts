@@ -37,4 +37,4 @@ export {
   toTransactionFilters,
   type TransactionListFilterValues,
 } from "./model/list-filters";
-export { defaultDayForBudget, findBudgetIdForDay, toIsoDay } from "./model/transaction-days";
+export { defaultDayForBudget, findBudgetIdForDay } from "./model/transaction-days";

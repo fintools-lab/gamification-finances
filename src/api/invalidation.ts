@@ -21,6 +21,7 @@ const AFFECTS = {
   ],
   budget: [queryKeys.budgets.all],
   budgetItem: [queryKeys.budgets.all],
+  plannedEvent: [queryKeys.plannedEvents.all],
   account: [queryKeys.accounts.all, queryKeys.transactions.all],
   profile: [queryKeys.user.all],
 } as const satisfies Record<string, readonly QueryKey[]>;

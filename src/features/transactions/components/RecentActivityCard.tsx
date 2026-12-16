@@ -28,7 +28,7 @@ export const RecentActivityCard = () => {
   const accountName = (id: string) => accounts.find((a) => a.id === id)?.name;
 
   return (
-    <Card>
+    <Card className="h-full">
       <CardHeader>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">

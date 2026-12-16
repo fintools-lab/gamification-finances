@@ -1,5 +1,5 @@
 {
   "source": "monzter50/api-gamification-finances/openapi-schema.json",
-  "ref": "development",
-  "commit": "827a7fc"
+  "ref": "feat/planned-events",
+  "commit": "6fca68d"
 }

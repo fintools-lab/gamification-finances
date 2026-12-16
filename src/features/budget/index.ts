@@ -31,3 +31,5 @@ export { IncomeItemsSection } from "./components/IncomeItemsSection";
 export { calculateBudgetTotals } from "./model/budget-totals";
 export { duplicateBudgetErrorCopy, type ErrorToastCopy } from "./model/duplicate-budget-errors";
 export { BUDGET_CURRENCY, periodLabel } from "./model/period";
+
+export { MonthEventsCard, type MonthEventsCardProps } from "./planned-events";

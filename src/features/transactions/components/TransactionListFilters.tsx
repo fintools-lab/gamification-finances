@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -79,21 +79,23 @@ export function TransactionListFilters({
 
       <div className="flex flex-col space-y-1.5">
         <Label htmlFor="filter-start">From</Label>
-        <Input
+        <DatePicker
           id="filter-start"
-          type="date"
           value={value.startDate}
-          onChange={(e) => onChange({ ...value, startDate: e.target.value })}
+          onChange={(day) => onChange({ ...value, startDate: day })}
+          placeholder="Any day"
+          clearable
         />
       </div>
 
       <div className="flex flex-col space-y-1.5">
         <Label htmlFor="filter-end">To</Label>
-        <Input
+        <DatePicker
           id="filter-end"
-          type="date"
           value={value.endDate}
-          onChange={(e) => onChange({ ...value, endDate: e.target.value })}
+          onChange={(day) => onChange({ ...value, endDate: day })}
+          placeholder="Any day"
+          clearable
         />
       </div>
 

@@ -1,6 +1,7 @@
 import { inlineCellVariants } from "@/components/ui/inline-cell";
 import { Input } from "@/components/ui/input";
 import { useInlineEdit } from "@/components/ui/use-inline-edit";
+import { formatDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 export interface InlineDateProps {
@@ -12,14 +13,6 @@ export interface InlineDateProps {
   onCommit: (value: string) => Promise<void> | void;
   className?: string;
 }
-
-/** "2026-10-14" → "Oct 14, 2026" in the viewer's locale, read as a local day (no UTC shift). */
-const formatDay = (isoDay: string): string => {
-  const date = new Date(`${isoDay}T00:00:00`);
-  return Number.isNaN(date.getTime())
-    ? isoDay
-    : date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-};
 
 /**
  * InlineDate — Notion-style date cell. Shows a short date; click turns it into
