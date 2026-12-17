@@ -2,7 +2,7 @@
 
 ```
 backend openapi-schema.json
-   │  yarn api:sync  (copies to openapi/openapi.json, then orval.config.ts)
+   │  pnpm api:sync  (copies to openapi/openapi.json, then orval.config.ts)
    ▼
 src/api/generated/<tag>/*.ts     typed fetch functions, e.g. postApiBudgetsIdIncome
    │  every call goes through

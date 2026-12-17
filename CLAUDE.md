@@ -4,7 +4,7 @@
 - Styling: Tailwind CSS (no inline styles, no CSS modules)
 - State: Zustand for global client state, React Query for server state
   (migration in progress — see frontend-architecture skill)
-- API client: Orval-generated from OpenAPI (`yarn api:gen`)
+- API client: Orval-generated from OpenAPI (`pnpm api:gen`)
 - Router: React Router v7
 - Build: Vite
 
@@ -57,7 +57,8 @@ flow.
 - Test behavior, not implementation — no snapshot tests
 - Mock API calls at the network layer (MSW), not at the module level
 - Coverage threshold: 80% for shared/components, 60% for features
-- Run: `yarn test` — must pass before any commit
+- Package manager: **pnpm** (`pnpm install`, `pnpm add <pkg>`) — never npm or yarn
+- Run: `pnpm test` — must pass before any commit
 
 ## Never Do
 
@@ -91,7 +92,7 @@ The backend OpenAPI spec is the contract. It's copied into
 `openapi/openapi.json` and the typed client is generated into
 `src/api/generated/` — never edit either by hand.
 
-- Backend changed? `yarn api:sync`, then review the git diff.
+- Backend changed? `pnpm api:sync`, then review the git diff.
 - Available endpoints: `src/api/ENDPOINTS.md` (generated). Not listed = not
   in the contract — add it to the backend spec first, don't hand-write fetch.
 - Writing API hooks: `.claude/skills/frontend-architecture/references/data-flow.md`.
