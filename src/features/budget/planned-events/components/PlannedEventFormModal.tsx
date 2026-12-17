@@ -34,12 +34,19 @@ export interface PlannedEventFormModalProps {
   event: PlannedEvent | null;
   /** The year on screen — where a new event's default date lands. */
   year: number;
+  /** Date for a new event (`yyyy-mm-dd`), e.g. the day clicked on the calendar. */
+  defaultDate?: string;
   onClose: () => void;
 }
 
 // TODO(i18n)
 /** Add or edit an expected income/expense; editing also offers delete (confirmed). */
-export const PlannedEventFormModal = ({ event, year, onClose }: PlannedEventFormModalProps) => {
+export const PlannedEventFormModal = ({
+  event,
+  year,
+  defaultDate,
+  onClose,
+}: PlannedEventFormModalProps) => {
   const create = useCreatePlannedEvent();
   const update = useUpdatePlannedEvent();
   const remove = useDeletePlannedEvent();
@@ -51,7 +58,7 @@ export const PlannedEventFormModal = ({ event, year, onClose }: PlannedEventForm
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<PlannedEventFormValues>({ defaultValues: toFormValues(event, year) });
+  } = useForm<PlannedEventFormValues>({ defaultValues: toFormValues(event, year, defaultDate) });
 
   const handleSave = handleSubmit((values) => {
     const dto = toEventRequest(values);

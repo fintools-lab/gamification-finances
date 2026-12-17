@@ -73,7 +73,8 @@ shared/  components/ui (design system)  api/ (generated + queryKeys)  config/
 | QueryClient, router, providers                   | `src/app/`                                       |
 
 Domains: `auth`, `accounts`, `budget` (incl. income/expense items),
-`transactions` (incl. xlsx-import), `profile`, `gamification`.
+`transactions` (incl. xlsx-import), `profile`, `gamification`, `calendar`
+(month view composing planned events + transactions through their barrels).
 `dashboard` is a **page** that composes features — not a feature.
 
 ## API contract — check it before building

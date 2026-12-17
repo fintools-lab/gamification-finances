@@ -5,6 +5,7 @@ import {
   fetchMonthlySummary,
   fetchTransactionSummary,
   fetchTransactions,
+  fetchTransactionsInRange,
 } from "@/features/transactions/api/transactionFetchers";
 import type { TransactionFilters } from "@/types/api";
 
@@ -20,6 +21,13 @@ export const transactionsListQuery = (filters: TransactionFilters) =>
     queryFn: () => fetchTransactions(filters),
     // Paging/filtering keeps the previous page on screen instead of a skeleton.
     placeholderData: keepPreviousData,
+  });
+
+/** Every transaction between two `yyyy-mm-dd` days, inclusive (not paginated). */
+export const transactionsInRangeQuery = (startDate: string, endDate: string) =>
+  queryOptions({
+    queryKey: queryKeys.transactions.list({ startDate, endDate, all: true }),
+    queryFn: () => fetchTransactionsInRange(startDate, endDate),
   });
 
 /** All-time income / expense / net balance. */
@@ -38,6 +46,9 @@ export const monthlySummaryQuery = (year: number, month: number) =>
 
 export const useTransactionsList = (filters: TransactionFilters) =>
   useQuery(transactionsListQuery(filters));
+
+export const useTransactionsInRange = (startDate: string, endDate: string) =>
+  useQuery(transactionsInRangeQuery(startDate, endDate));
 
 export const useTransactionSummary = () => useQuery(transactionSummaryQuery());
 

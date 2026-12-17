@@ -17,6 +17,7 @@ const BudgetIncome = lazy(() => import("@/pages/budget/income"));
 const BudgetExpense = lazy(() => import("@/pages/budget/expense"));
 const BudgetTransactions = lazy(() => import("@/pages/budget/transactions"));
 const Accounts = lazy(() => import("@/pages/accounts"));
+const Calendar = lazy(() => import("@/pages/calendar"));
 
 /** The route table. Exported so tests can mount it in a memory router. */
 export const routes: RouteObject[] = [
@@ -52,6 +53,7 @@ export const routes: RouteObject[] = [
           { path: "budget/:id/expense", element: <BudgetExpense /> },
           { path: "budget/:id/transactions", element: <BudgetTransactions /> },
           { path: "accounts", element: <Accounts /> },
+          { path: "calendar", element: <Calendar /> },
         ],
       },
     ],

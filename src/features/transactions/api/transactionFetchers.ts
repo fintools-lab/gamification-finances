@@ -50,6 +50,29 @@ export const fetchTransactions = async (filters: TransactionFilters): Promise<Tr
   };
 };
 
+/** The API's largest page (`limit` max 100). */
+const MAX_PAGE_SIZE = 100;
+
+/**
+ * Every transaction between two days (inclusive), all pages. The API has no
+ * "no limit" option, so this walks the pages; a month is usually one request.
+ */
+export const fetchTransactionsInRange = async (
+  startDate: string,
+  endDate: string,
+): Promise<Transaction[]> => {
+  // endDate is compared with `lte`: include the whole last day.
+  const filters = { startDate, endDate: `${endDate}T23:59:59.999Z`, limit: MAX_PAGE_SIZE };
+  const first = await fetchTransactions({ ...filters, page: 1 });
+  const pages = first.pagination?.pages ?? 1;
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, pages - 1) }, (_, i) =>
+      fetchTransactions({ ...filters, page: i + 2 }),
+    ),
+  );
+  return [first, ...rest].flatMap((p) => p.transactions);
+};
+
 // TODO(openapi): POST /transactions missing from spec
 export const createTransaction = async (dto: CreateTransactionDto): Promise<Transaction> => {
   const result = await apiClient.post<ApiResponse<Transaction>>("/transactions", {

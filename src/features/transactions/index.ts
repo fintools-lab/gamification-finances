@@ -5,9 +5,11 @@
 export {
   monthlySummaryQuery,
   transactionSummaryQuery,
+  transactionsInRangeQuery,
   transactionsListQuery,
   useMonthlySummary,
   useTransactionSummary,
+  useTransactionsInRange,
   useTransactionsList,
 } from "./api/transactionQueries";
 export {
@@ -20,6 +22,10 @@ export {
   TransactionFiltersCard,
   type TransactionFiltersCardProps,
 } from "./components/TransactionFiltersCard";
+export {
+  TransactionDetailsModal,
+  type TransactionDetailsModalProps,
+} from "./components/TransactionDetailsModal";
 export { TransactionsPanel, type TransactionsPanelProps } from "./components/TransactionsPanel";
 export { TransactionSummaryStats } from "./components/TransactionSummaryStats";
 export { TransactionTotalsStats } from "./components/TransactionTotalsStats";
