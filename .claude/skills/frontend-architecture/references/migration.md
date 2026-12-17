@@ -13,7 +13,7 @@ Already in place — use these, don't recreate them:
 | `src/app/App.tsx`         | `QueryClientProvider` + lazy devtools (dev only)                                                                                                                                                                            |
 | `AuthProvider.logout`     | `queryClient.clear()`                                                                                                                                                                                                       |
 
-Testing: Vitest + jsdom + React Testing Library + MSW (`yarn test`).
+Testing: Vitest + jsdom + React Testing Library + MSW (`pnpm test`).
 
 - `renderWithProviders(ui)` (`src/test/render.tsx`) — isolated QueryClient with
   the app's error routing, router, Toaster; signed in by default.
@@ -87,7 +87,7 @@ Example: "budget income page".
 8. **Delete dead code** — if `useIncome` / `incomeService` has no remaining
    imports, delete it in this PR.
 9. **Tests** — at least one behavior test per migrated mutation.
-10. `yarn lint && yarn type-check && yarn test`.
+10. `pnpm lint && pnpm type-check && pnpm test`.
 
 Keep each PR to one slice. Branch: `refactor/<domain>-<slice>-rq`.
 

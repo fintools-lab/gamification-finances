@@ -1,2 +1,2 @@
-yarn lint-staged
-yarn type-check
+pnpm exec lint-staged
+pnpm type-check

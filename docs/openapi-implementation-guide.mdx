@@ -715,7 +715,7 @@ npx openapi-typescript http://localhost:3000/api/schema.json -o src/types/api-ge
 {
   "scripts": {
     "generate:types": "openapi-typescript http://localhost:3000/api/schema.json -o src/types/api-generated.ts",
-    "predev": "yarn generate:types"
+    "predev": "pnpm generate:types"
   }
 }
 ```

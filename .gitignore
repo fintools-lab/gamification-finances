@@ -43,5 +43,6 @@ dist-ssr
 .github/skills/
 .gemini/skills/
 
-# yarn is the package manager — never commit an npm lockfile
+# pnpm is the package manager — never commit an npm or yarn lockfile
 package-lock.json
+yarn.lock

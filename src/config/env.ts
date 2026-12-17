@@ -8,10 +8,10 @@
  *   .env.[mode].local    (gitignored)
  *
  * Switch endpoints by selecting a mode at build/dev time:
- *   yarn dev               -> mode "development" -> .env.development
- *   yarn dev:staging       -> mode "staging"     -> .env.staging
- *   yarn build:staging     -> mode "staging"     -> .env.staging
- *   yarn build             -> mode "production"  -> .env.production
+ *   pnpm dev               -> mode "development" -> .env.development
+ *   pnpm dev:staging       -> mode "staging"     -> .env.staging
+ *   pnpm build:staging     -> mode "staging"     -> .env.staging
+ *   pnpm build             -> mode "production"  -> .env.production
  */
 
 export type AppEnv = "development" | "staging" | "production";

@@ -46,11 +46,11 @@ Pick the target budget, map accounts, then **Import everything** creates it all 
 
 Implementation (under `src/`):
 
-| Piece | File |
-|---|---|
-| Upload + 3-section review page | `pages/main/transactions/xlsx-import/` |
-| State machine | `pages/main/transactions/xlsx-import/useXlsxReducer.ts` |
-| API calls (multipart parse + JSON confirm) | `services/xlsxImport.service.ts` |
+| Piece                                      | File                                                    |
+| ------------------------------------------ | ------------------------------------------------------- |
+| Upload + 3-section review page             | `pages/main/transactions/xlsx-import/`                  |
+| State machine                              | `pages/main/transactions/xlsx-import/useXlsxReducer.ts` |
+| API calls (multipart parse + JSON confirm) | `services/xlsxImport.service.ts`                        |
 
 ## Single active session
 
@@ -61,13 +61,13 @@ Only one device can be signed in per account at a time (enforced by the API). Th
 
 How it's wired (all under `src/`):
 
-| Piece | File |
-|---|---|
-| Contract — status-based detection (`api-core` only exposes HTTP status, not the body) | `config/session.ts` |
-| Framework-free revocation event bus (mutator → context) | `config/session-revocation.ts` |
-| Global detection point for the `440` signal | `api/orval-mutator.ts` |
-| Session state + handlers (`sessionBlock`, `dismissSessionBlock`) | `context/AuthContext.tsx` |
-| Blocking overlay + gate (mounted above the router) | `components/session/` |
+| Piece                                                                                 | File                           |
+| ------------------------------------------------------------------------------------- | ------------------------------ |
+| Contract — status-based detection (`api-core` only exposes HTTP status, not the body) | `config/session.ts`            |
+| Framework-free revocation event bus (mutator → context)                               | `config/session-revocation.ts` |
+| Global detection point for the `440` signal                                           | `api/orval-mutator.ts`         |
+| Session state + handlers (`sessionBlock`, `dismissSessionBlock`)                      | `context/AuthContext.tsx`      |
+| Blocking overlay + gate (mounted above the router)                                    | `components/session/`          |
 
 ## Technologies
 
@@ -79,8 +79,9 @@ How it's wired (all under `src/`):
 ## How to run
 
 - Clone this repository
-- Run `yarn` to install dependencies
-- Run `yarn start` to start the project
+- Install pnpm (`corepack enable`, or `brew install pnpm`)
+- Run `pnpm install` to install dependencies
+- Run `pnpm dev` to start the project
 - Access `http://localhost:3000`
 - Enjoy!
 

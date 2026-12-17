@@ -83,7 +83,7 @@ The backend's OpenAPI spec is the only source of truth for endpoints and
 shapes. It's copied into `openapi/openapi.json` (committed) and the client is
 generated from that copy.
 
-1. **Sync:** `yarn api:sync` (pull backend spec → regenerate client →
+1. **Sync:** `pnpm api:sync` (pull backend spec → regenerate client →
    rewrite `src/api/ENDPOINTS.md`). Read the git diff — that's what changed.
 2. **Discover:** read `src/api/ENDPOINTS.md`. One line per endpoint: method,
    path, generated function, body, success shape.
@@ -92,12 +92,12 @@ generated from that copy.
 4. **Endpoint missing** → **stop**. Don't hand-write a `fetch` or infer
    types from backend source. It's a backend task: add the route's `@openapi`
    doc in `../api-gamification-finances`, `yarn export:schema`, commit, then
-   `yarn api:sync` here. If the user can't change the backend now, add a legacy
+   `pnpm api:sync` here. If the user can't change the backend now, add a legacy
    fetcher in `features/<domain>/api/*Fetchers.ts` (`apiClient` +
    `legacyAuth`/`expectStatus` from `@/api/legacy-client`) marked
    `// TODO(openapi): <METHOD path>`.
 5. **Never edit** `src/api/generated/` or `openapi/` by hand — CI
-   (`yarn api:check`) fails if generated code doesn't match the contract.
+   (`pnpm api:check`) fails if generated code doesn't match the contract.
 
 Details, CI, and breaking-change handling: `references/contract.md`.
 
